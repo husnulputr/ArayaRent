@@ -13,6 +13,7 @@ export interface CartItem {
   startDate: string;
   endDate?: string;
   durationDays?: number;
+  quantity?: number;
 }
 
 interface CartDrawerProps {
@@ -32,8 +33,8 @@ export default function CartDrawer({
 }: CartDrawerProps) {
   if (!isOpen) return null;
 
-  const subtotal = items.reduce((acc, item) => acc + item.product.price, 0);
-  const totalDeposit = items.reduce((acc, item) => acc + item.product.deposit, 0);
+  const subtotal = items.reduce((acc, item) => acc + item.product.price * (item.quantity || 1), 0);
+  const totalDeposit = items.reduce((acc, item) => acc + item.product.deposit * (item.quantity || 1), 0);
   const grandTotal = subtotal + totalDeposit;
 
   return (
@@ -120,15 +121,18 @@ export default function CartDrawer({
                       <span className="bg-ivory-warm px-2 py-0.5 rounded-md font-medium text-royal-plum">
                         Size: {item.size}
                       </span>
+                      <span className="bg-[#501D44] text-white px-2 py-0.5 rounded-md font-bold">
+                        {item.quantity || 1} pcs
+                      </span>
                       <span>Mulai: {item.startDate}</span>
                     </div>
 
                     <div className="mt-1.5 flex items-baseline gap-1.5">
                       <span className="text-xs sm:text-sm font-bold text-royal-plum">
-                        {item.product.formattedPrice}
+                        {formatRupiah(item.product.price * (item.quantity || 1))}
                       </span>
                       <span className="text-[10px] text-stone-400">
-                        + Dep: Rp{item.product.deposit.toLocaleString("id-ID")}
+                        + Dep: {formatRupiah((item.product.deposit || 0) * (item.quantity || 1))}
                       </span>
                     </div>
                   </div>

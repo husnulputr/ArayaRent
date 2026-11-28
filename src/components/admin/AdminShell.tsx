@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import { getAdminSession } from "@/lib/permissions/auth";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 function AdminShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -19,7 +20,18 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     if (!isLoginPage) {
       const session = getAdminSession();
       if (!session || !session.isAuthenticated) {
-        router.push("/admin/login");
+        const supabase = getSupabaseBrowserClient();
+        if (supabase) {
+          supabase.auth.getUser().then(({ data, error }) => {
+            if (!data?.user || error) {
+              router.push("/admin/login");
+            }
+          }).catch(() => {
+            router.push("/admin/login");
+          });
+        } else {
+          router.push("/admin/login");
+        }
       }
     }
   }, [pathname, isLoginPage, router]);

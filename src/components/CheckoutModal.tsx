@@ -126,8 +126,8 @@ export default function CheckoutModal({
 
   if (!isOpen) return null;
 
-  const subtotal = items.reduce((acc, item) => acc + item.product.price, 0);
-  const totalDeposit = items.reduce((acc, item) => acc + item.product.deposit, 0);
+  const subtotal = items.reduce((acc, item) => acc + item.product.price * (item.quantity || 1), 0);
+  const totalDeposit = items.reduce((acc, item) => acc + item.product.deposit * (item.quantity || 1), 0);
   const deliveryFee = formData.deliveryMethod === "delivery" ? 25000 : 0;
   const grandTotal = subtotal + totalDeposit + deliveryFee;
 

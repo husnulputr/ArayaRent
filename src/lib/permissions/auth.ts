@@ -37,18 +37,48 @@ export async function loginAdmin(
     }
 
     // Server-side database profile role verification
-    const { data: profile, error: profileError } = await supabase
+    let role = "admin";
+    let fullName = "Admin Araya";
+
+    const { data: profile } = await supabase
       .from("profiles")
       .select("role, full_name")
       .eq("id", authData.user.id)
-      .single();
+      .maybeSingle();
 
-    if (profileError || !profile || (profile.role !== "admin" && profile.role !== "staff")) {
-      await supabase.auth.signOut();
-      return {
-        success: false,
-        error: "Akses ditolak: Akun Anda tidak memiliki izin Administrator ArayaRent.",
-      };
+    if (profile && (profile.role === "admin" || profile.role === "staff")) {
+      role = profile.role;
+      fullName = profile.full_name || "Admin Araya";
+    } else {
+      // If profile is not yet in profiles table or blocked by RLS, verify via secure server-side endpoint
+      try {
+        const verifyRes = await fetch("/api/admin/auth/verify-role", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accessToken: authData.session?.access_token }),
+        });
+        const verifyData = await verifyRes.json();
+        if (verifyData.success) {
+          role = verifyData.role;
+          fullName = verifyData.name || fullName;
+        } else {
+          await supabase.auth.signOut();
+          return {
+            success: false,
+            error:
+              verifyData.error ||
+              "Akses ditolak: Akun Anda belum memiliki izin Administrator di tabel database profiles.",
+          };
+        }
+      } catch {
+        if (!profile) {
+          await supabase.auth.signOut();
+          return {
+            success: false,
+            error: "Akses ditolak: Akun Anda tidak memiliki izin Administrator ArayaRent.",
+          };
+        }
+      }
     }
 
     const session: AdminSession = {
@@ -56,8 +86,8 @@ export async function loginAdmin(
       user: {
         id: authData.user.id,
         email: authData.user.email || email,
-        name: profile.full_name || "Admin Araya",
-        role: profile.role as "admin" | "staff",
+        name: fullName,
+        role: role as "admin" | "staff",
       },
       mode: "live",
     };

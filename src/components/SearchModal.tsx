@@ -56,8 +56,7 @@ export default function SearchModal({
       />
 
       <div className="min-h-full flex items-start justify-center p-4 sm:p-6 pt-16 sm:pt-20">
-        <div className="relative bg-ivory rounded-[32px] max-w-2xl w-full shadow-2xl border border-border overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
-          
+        <div className="relative bg-ivory rounded-4xl max-w-2xl w-full shadow-2xl border border-border overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
           {/* Search Header */}
           <div className="p-5 sm:p-6 border-b border-border bg-ivory-warm">
             <form onSubmit={handleSubmit} className="flex items-center gap-3">
@@ -113,7 +112,9 @@ export default function SearchModal({
             ) : filtered.length === 0 ? (
               <div className="text-center py-12">
                 <p className="font-serif text-lg text-royal-plum">Tidak ada busana ditemukan</p>
-                <p className="text-xs text-stone-500 mt-1">Coba gunakan kata kunci lain seperti &quot;Baju Bodo&quot; atau &quot;Jas&quot;.</p>
+                <p className="text-xs text-stone-500 mt-1">
+                  Coba gunakan kata kunci lain seperti &quot;Baju Bodo&quot; atau &quot;Jas&quot;.
+                </p>
               </div>
             ) : (
               filtered.map((item) => (
@@ -156,7 +157,6 @@ export default function SearchModal({
               ))
             )}
           </div>
-
         </div>
       </div>
     </div>

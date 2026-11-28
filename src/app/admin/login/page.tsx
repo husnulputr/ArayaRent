@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
     try {
       const res = await loginAdmin(data.email, data.password, data.rememberMe);
       if (res.success) {
-        router.push("/admin/dashboard");
+        window.location.href = "/admin/dashboard";
       } else {
         setErrorMessage(res.error || "Gagal masuk. Periksa kembali email dan kata sandi Anda.");
       }
