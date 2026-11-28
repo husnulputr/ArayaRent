@@ -1,0 +1,139 @@
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+
+export interface AdminSession {
+  isAuthenticated: boolean;
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    role: "admin" | "staff";
+  } | null;
+  mode: "live" | "standalone";
+}
+
+const SESSION_KEY = "arayarent_admin_session";
+
+export async function loginAdmin(
+  email: string,
+  pass: string,
+  rememberMe: boolean = false
+): Promise<{ success: boolean; error?: string; session?: AdminSession }> {
+  const isLive = isSupabaseConfigured();
+
+  if (isLive) {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      return { success: false, error: "Koneksi Supabase gagal diinisialisasi." };
+    }
+
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password: pass,
+    });
+
+    if (authError || !authData.user) {
+      return { success: false, error: authError?.message || "Email atau kata sandi tidak valid." };
+    }
+
+    // Server-side database profile role verification
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role, full_name")
+      .eq("id", authData.user.id)
+      .single();
+
+    if (profileError || !profile || (profile.role !== "admin" && profile.role !== "staff")) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: "Akses ditolak: Akun Anda tidak memiliki izin Administrator ArayaRent.",
+      };
+    }
+
+    const session: AdminSession = {
+      isAuthenticated: true,
+      user: {
+        id: authData.user.id,
+        email: authData.user.email || email,
+        name: profile.full_name || "Admin Araya",
+        role: profile.role as "admin" | "staff",
+      },
+      mode: "live",
+    };
+
+    if (typeof window !== "undefined") {
+      const storage = rememberMe ? localStorage : sessionStorage;
+      storage.setItem(SESSION_KEY, JSON.stringify(session));
+      // Set cookie for route protection
+      document.cookie = `arayarent_admin_token=${authData.session?.access_token || "live"}; path=/; max-age=${
+        rememberMe ? 86400 * 7 : 86400
+      }; SameSite=Lax`;
+    }
+
+    return { success: true, session };
+  } else {
+    // Standalone / Simulation mode
+    // Accepts admin email for development/evaluation without exposing credentials in client bundle
+    if (email.toLowerCase().includes("admin") && pass.length >= 6) {
+      const session: AdminSession = {
+        isAuthenticated: true,
+        user: {
+          id: "adm-sim-01",
+          email,
+          name: "Admin Araya (Mode Standalone)",
+          role: "admin",
+        },
+        mode: "standalone",
+      };
+
+      if (typeof window !== "undefined") {
+        const storage = rememberMe ? localStorage : sessionStorage;
+        storage.setItem(SESSION_KEY, JSON.stringify(session));
+        document.cookie = `arayarent_admin_token=standalone-demo; path=/; max-age=${
+          rememberMe ? 86400 * 7 : 86400
+        }; SameSite=Lax`;
+      }
+
+      return { success: true, session };
+    }
+
+    return {
+      success: false,
+      error: "Kredensial tidak valid. Dalam mode pengujian mandiri, gunakan email berakhiran admin (misal: admin@arayarent.id) dengan kata sandi minimal 6 karakter.",
+    };
+  }
+}
+
+export function getAdminSession(): AdminSession | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const session = JSON.parse(raw) as AdminSession;
+    if (session && session.isAuthenticated) {
+      return session;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+export async function logoutAdmin(): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    document.cookie = "arayarent_admin_token=; path=/; max-age=0";
+    window.location.href = "/admin/login";
+  }
+}

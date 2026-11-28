@@ -1,0 +1,1817 @@
+[
+  {
+    "id": "prod-gaun-0001",
+    "sku": "GAUN-001",
+    "slug": "gaun-g1-h2-no1",
+    "name": "Gaun G1 (Halaman 2) — Rose gold/peach off-shoulder",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 285000,
+    "formattedPrice": "Rp285.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G1 (Katalog Hal. 2) warna Rose gold/peach, off-shoulder, tulle glitter. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G1 dari katalog resmi ArayaRent Makassar (Halaman 2). Detail busana: Rose gold/peach, off-shoulder, tulle glitter. Rekomendasi berat badan: 40-70 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colors": [
+      "Rose gold/peach"
+    ],
+    "rating": 4.8,
+    "reviewCount": 13,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": true,
+    "isFeatured": true,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 71250,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 70 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 2, Kode: G1. BB: 40-70 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g1"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0002",
+    "sku": "GAUN-002",
+    "slug": "gaun-g2-h2-no2",
+    "name": "Gaun G2 (Halaman 2) — Navy payet manik",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 350000,
+    "formattedPrice": "Rp350.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G2 (Katalog Hal. 2) warna Navy, payet manik, kemben silang. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G2 dari katalog resmi ArayaRent Makassar (Halaman 2). Detail busana: Navy, payet manik, kemben silang. Rekomendasi berat badan: 40-60 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "colors": [
+      "Navy"
+    ],
+    "rating": 4.8,
+    "reviewCount": 14,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": true,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 87500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 60 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 2, Kode: G2. BB: 40-60 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g2"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0003",
+    "sku": "GAUN-003",
+    "slug": "gaun-g3-h3-no3",
+    "name": "Gaun G3 (Halaman 3) — Abu-abu muda/krem lengan puff tulle",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 230000,
+    "formattedPrice": "Rp230.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G3 (Katalog Hal. 3) warna Abu-abu muda/krem, lengan puff tulle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G3 dari katalog resmi ArayaRent Makassar (Halaman 3). Detail busana: Abu-abu muda/krem, lengan puff tulle. Rekomendasi berat badan: 40-60 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "colors": [
+      "Abu-abu muda/krem"
+    ],
+    "rating": 4.8,
+    "reviewCount": 15,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": true,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 57500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 60 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 3, Kode: G3. BB: 40-60 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g3"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0004",
+    "sku": "GAUN-004",
+    "slug": "gaun-g4-h3-no4",
+    "name": "Gaun G4 (Halaman 3) — Dusty pink glitter",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 380000,
+    "formattedPrice": "Rp380.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G4 (Katalog Hal. 3) warna Dusty pink, glitter, lengan pendek, V-neck. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G4 dari katalog resmi ArayaRent Makassar (Halaman 3). Detail busana: Dusty pink, glitter, lengan pendek, V-neck. Rekomendasi berat badan: 40-60 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "colors": [
+      "Dusty pink"
+    ],
+    "rating": 4.8,
+    "reviewCount": 16,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": true,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 95000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 60 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 3, Kode: G4. BB: 40-60 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g4"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0005",
+    "sku": "GAUN-005",
+    "slug": "gaun-g5-h4-no5",
+    "name": "Gaun G5 (Halaman 4) — Sage green V-neck",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 390000,
+    "formattedPrice": "Rp390.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G5 (Katalog Hal. 4) warna Sage green, V-neck, lengan pendek. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G5 dari katalog resmi ArayaRent Makassar (Halaman 4). Detail busana: Sage green, V-neck, lengan pendek. Rekomendasi berat badan: 40-70 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Sage green"
+    ],
+    "rating": 4.8,
+    "reviewCount": 17,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": true,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 97500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 70 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 4, Kode: G5. BB: 40-70 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g5"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0006",
+    "sku": "GAUN-006",
+    "slug": "gaun-g6-h4-no6",
+    "name": "Gaun G6 (Halaman 4) — Biru abu (dusty blue) V-neck",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 380000,
+    "formattedPrice": "Rp380.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G6 (Katalog Hal. 4) warna Biru abu (dusty blue), V-neck, lengan pendek. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G6 dari katalog resmi ArayaRent Makassar (Halaman 4). Detail busana: Biru abu (dusty blue), V-neck, lengan pendek. Rekomendasi berat badan: 40-60 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colors": [
+      "Biru abu (dusty blue)"
+    ],
+    "rating": 4.8,
+    "reviewCount": 18,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": true,
+    "isFeatured": true,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 95000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 60 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 4, Kode: G6. BB: 40-60 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g6"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0007",
+    "sku": "GAUN-007",
+    "slug": "gaun-g7-h5-no7",
+    "name": "Gaun G7 (Halaman 5) — Silver/abu payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 390000,
+    "formattedPrice": "Rp390.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G7 (Katalog Hal. 5) warna Silver/abu, payet, kemben silang. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G7 dari katalog resmi ArayaRent Makassar (Halaman 5). Detail busana: Silver/abu, payet, kemben silang. Rekomendasi berat badan: 40-50 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G7 dipakai dua kali di PDF.",
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "colors": [
+      "Silver/abu"
+    ],
+    "rating": 4.8,
+    "reviewCount": 19,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 97500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 50 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 5, Kode: G7. BB: 40-50 kg. Kode G7 dipakai dua kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g7"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0008",
+    "sku": "GAUN-008",
+    "slug": "gaun-g7-h5-no8",
+    "name": "Gaun G7 (Halaman 5) — Peach/rose gold payet motif belah ketupat",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G7 (Katalog Hal. 5) warna Peach/rose gold, payet motif belah ketupat, off-shoulder. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G7 dari katalog resmi ArayaRent Makassar (Halaman 5). Detail busana: Peach/rose gold, payet motif belah ketupat, off-shoulder. Rekomendasi berat badan: 40-60 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G7 dipakai dua kali di PDF.",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colors": [
+      "Peach/rose gold"
+    ],
+    "rating": 4.8,
+    "reviewCount": 20,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 60 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 5, Kode: G7. BB: 40-60 kg. Kode G7 dipakai dua kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g7"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0009",
+    "sku": "GAUN-009",
+    "slug": "gaun-g8-h6-no9",
+    "name": "Gaun G8 (Halaman 6) — Teal/hijau keabuan lengan ruffle",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 350000,
+    "formattedPrice": "Rp350.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G8 (Katalog Hal. 6) warna Teal/hijau keabuan, lengan ruffle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G8 dari katalog resmi ArayaRent Makassar (Halaman 6). Detail busana: Teal/hijau keabuan, lengan ruffle. Rekomendasi berat badan: 50-70 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G8 dipakai dua kali di PDF.",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Teal/hijau keabuan"
+    ],
+    "rating": 4.8,
+    "reviewCount": 21,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 87500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 50 - 70 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 6, Kode: G8. BB: 50-70 kg. Kode G8 dipakai dua kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g8"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0010",
+    "sku": "GAUN-010",
+    "slug": "gaun-g9-h6-no10",
+    "name": "Gaun G9 (Halaman 6) — Putih/ivory off-shoulder",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 230000,
+    "formattedPrice": "Rp230.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G9 (Katalog Hal. 6) warna Putih/ivory, off-shoulder, tulle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G9 dari katalog resmi ArayaRent Makassar (Halaman 6). Detail busana: Putih/ivory, off-shoulder, tulle. Rekomendasi berat badan: 40-60 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G9 dipakai dua kali di PDF.",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colors": [
+      "Putih/ivory"
+    ],
+    "rating": 4.8,
+    "reviewCount": 22,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 57500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 40 - 60 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 6, Kode: G9. BB: 40-60 kg. Kode G9 dipakai dua kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g9"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0011",
+    "sku": "GAUN-011",
+    "slug": "gaun-g8-h7-no11",
+    "name": "Gaun G8 (Halaman 7) — Hijau keabuan (sage/teal) lengan ruffle",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 250000,
+    "formattedPrice": "Rp250.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G8 (Katalog Hal. 7) warna Hijau keabuan (sage/teal), lengan ruffle, glitter. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G8 dari katalog resmi ArayaRent Makassar (Halaman 7). Detail busana: Hijau keabuan (sage/teal), lengan ruffle, glitter. Rekomendasi berat badan: 52-65 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G8 dipakai dua kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Hijau keabuan (sage/teal)"
+    ],
+    "rating": 4.8,
+    "reviewCount": 23,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": true,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 62500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 52 - 65 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 7, Kode: G8. BB: 52-65 kg. Kode G8 dipakai dua kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g8"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0012",
+    "sku": "GAUN-012",
+    "slug": "gaun-g9-h7-no12",
+    "name": "Gaun G9 (Halaman 7) — Putih off-shoulder",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 200000,
+    "formattedPrice": "Rp200.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G9 (Katalog Hal. 7) warna Putih, off-shoulder, tulle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G9 dari katalog resmi ArayaRent Makassar (Halaman 7). Detail busana: Putih, off-shoulder, tulle. Rekomendasi berat badan: 45-58 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G9 dipakai dua kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Putih"
+    ],
+    "rating": 4.8,
+    "reviewCount": 24,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 50000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 58 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 7, Kode: G9. BB: 45-58 kg. Kode G9 dipakai dua kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g9"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0013",
+    "sku": "GAUN-013",
+    "slug": "gaun-g10-h7-no13",
+    "name": "Gaun G10 (Halaman 7) — Hitam off-shoulder",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G10 (Katalog Hal. 7) warna Hitam, off-shoulder, payet. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G10 dari katalog resmi ArayaRent Makassar (Halaman 7). Detail busana: Hitam, off-shoulder, payet. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Harga di PDF tertulis 'Rp 300.00' (diasumsikan 300.000).",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Hitam"
+    ],
+    "rating": 4.8,
+    "reviewCount": 25,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 7, Kode: G10. BB: 45-55 kg. Harga di PDF tertulis 'Rp 300.00' (diasumsikan 300.000)",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g10"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0014",
+    "sku": "GAUN-014",
+    "slug": "gaun-g11-h7-no14",
+    "name": "Gaun G11 (Halaman 7) — Rose gold/champagne payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 350000,
+    "formattedPrice": "Rp350.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G11 (Katalog Hal. 7) warna Rose gold/champagne, payet, V-neck. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G11 dari katalog resmi ArayaRent Makassar (Halaman 7). Detail busana: Rose gold/champagne, payet, V-neck. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Rose gold/champagne"
+    ],
+    "rating": 4.8,
+    "reviewCount": 26,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 87500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 7, Kode: G11. BB: 45-55 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g11"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0015",
+    "sku": "GAUN-015",
+    "slug": "gaun-g12-h8-no15",
+    "name": "Gaun G12 (Halaman 8) — Navy payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 400000,
+    "formattedPrice": "Rp400.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G12 (Katalog Hal. 8) warna Navy, payet, lengan puff. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G12 dari katalog resmi ArayaRent Makassar (Halaman 8). Detail busana: Navy, payet, lengan puff. Rekomendasi berat badan: 52-65 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Navy"
+    ],
+    "rating": 4.8,
+    "reviewCount": 12,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 100000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 52 - 65 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 8, Kode: G12. BB: 52-65 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g12"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0016",
+    "sku": "GAUN-016",
+    "slug": "gaun-g13-h8-no16",
+    "name": "Gaun G13 (Halaman 8) — Merah payet belah ketupat",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 270000,
+    "formattedPrice": "Rp270.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G13 (Katalog Hal. 8) warna Merah, payet belah ketupat, tulle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G13 dari katalog resmi ArayaRent Makassar (Halaman 8). Detail busana: Merah, payet belah ketupat, tulle. Rekomendasi berat badan: 45-58 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Merah"
+    ],
+    "rating": 4.8,
+    "reviewCount": 13,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": true,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 67500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 58 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 8, Kode: G13. BB: 45-58 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g13"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0017",
+    "sku": "GAUN-017",
+    "slug": "gaun-g14-h8-no17",
+    "name": "Gaun G14 (Halaman 8) — Champagne/gold brokat",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 270000,
+    "formattedPrice": "Rp270.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G14 (Katalog Hal. 8) warna Champagne/gold, brokat, lengan pendek. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G14 dari katalog resmi ArayaRent Makassar (Halaman 8). Detail busana: Champagne/gold, brokat, lengan pendek. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Champagne/gold"
+    ],
+    "rating": 4.8,
+    "reviewCount": 14,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 67500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 8, Kode: G14. BB: 45-55 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g14"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0018",
+    "sku": "GAUN-018",
+    "slug": "gaun-g15-h8-no18",
+    "name": "Gaun G15 (Halaman 8) — Hijau emerald payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G15 (Katalog Hal. 8) warna Hijau emerald, payet, model duyung. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G15 dari katalog resmi ArayaRent Makassar (Halaman 8). Detail busana: Hijau emerald, payet, model duyung. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. ",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Hijau emerald"
+    ],
+    "rating": 4.8,
+    "reviewCount": 15,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 8, Kode: G15. BB: 45-55 kg. ",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g15"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0019",
+    "sku": "GAUN-019",
+    "slug": "gaun-g16-h9-no19",
+    "name": "Gaun G16 (Halaman 9) — Pink/mauve payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 400000,
+    "formattedPrice": "Rp400.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G16 (Katalog Hal. 9) warna Pink/mauve, payet, model duyung, V-neck. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G16 dari katalog resmi ArayaRent Makassar (Halaman 9). Detail busana: Pink/mauve, payet, model duyung, V-neck. Rekomendasi berat badan: 52-65 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G16 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Pink/mauve"
+    ],
+    "rating": 4.8,
+    "reviewCount": 16,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 100000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 52 - 65 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 9, Kode: G16. BB: 52-65 kg. Kode G16 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g16"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0020",
+    "sku": "GAUN-020",
+    "slug": "gaun-g17-h9-no20",
+    "name": "Gaun G17 (Halaman 9) — Hitam glitter",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G17 (Katalog Hal. 9) warna Hitam, glitter, lengan pendek, ekor panjang. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G17 dari katalog resmi ArayaRent Makassar (Halaman 9). Detail busana: Hitam, glitter, lengan pendek, ekor panjang. Rekomendasi berat badan: 45-58 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G17 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Hitam"
+    ],
+    "rating": 4.8,
+    "reviewCount": 17,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 58 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 9, Kode: G17. BB: 45-58 kg. Kode G17 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g17"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0021",
+    "sku": "GAUN-021",
+    "slug": "gaun-g18-h9-no21",
+    "name": "Gaun G18 (Halaman 9) — Dusty pink brokat atas",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 270000,
+    "formattedPrice": "Rp270.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G18 (Katalog Hal. 9) warna Dusty pink, brokat atas, tulle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G18 dari katalog resmi ArayaRent Makassar (Halaman 9). Detail busana: Dusty pink, brokat atas, tulle. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G18 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Dusty pink"
+    ],
+    "rating": 4.8,
+    "reviewCount": 18,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": true,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 67500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 9, Kode: G18. BB: 45-55 kg. Kode G18 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g18"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0022",
+    "sku": "GAUN-022",
+    "slug": "gaun-g19-h9-no22",
+    "name": "Gaun G19 (Halaman 9) — Sage/biru abu off-shoulder",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G19 (Katalog Hal. 9) warna Sage/biru abu, off-shoulder, glitter. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G19 dari katalog resmi ArayaRent Makassar (Halaman 9). Detail busana: Sage/biru abu, off-shoulder, glitter. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G19 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Sage/biru abu"
+    ],
+    "rating": 4.8,
+    "reviewCount": 19,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 9, Kode: G19. BB: 45-55 kg. Kode G19 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g19"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0023",
+    "sku": "GAUN-023",
+    "slug": "gaun-g16-h10-no23",
+    "name": "Gaun G16 (Halaman 10) — Hitam payet rumbai (fringe)",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 400000,
+    "formattedPrice": "Rp400.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G16 (Katalog Hal. 10) warna Hitam, payet rumbai (fringe), model duyung. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G16 dari katalog resmi ArayaRent Makassar (Halaman 10). Detail busana: Hitam, payet rumbai (fringe), model duyung. Rekomendasi berat badan: 52-65 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G16 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Hitam"
+    ],
+    "rating": 4.8,
+    "reviewCount": 20,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 100000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 52 - 65 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 10, Kode: G16. BB: 52-65 kg. Kode G16 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g16"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0024",
+    "sku": "GAUN-024",
+    "slug": "gaun-g17-h10-no24",
+    "name": "Gaun G17 (Halaman 10) — Peach/rose gold lengan ruffle",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G17 (Katalog Hal. 10) warna Peach/rose gold, lengan ruffle, off-shoulder. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G17 dari katalog resmi ArayaRent Makassar (Halaman 10). Detail busana: Peach/rose gold, lengan ruffle, off-shoulder. Rekomendasi berat badan: 45-58 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G17 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Peach/rose gold"
+    ],
+    "rating": 4.8,
+    "reviewCount": 21,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 58 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 10, Kode: G17. BB: 45-58 kg. Kode G17 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g17"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0025",
+    "sku": "GAUN-025",
+    "slug": "gaun-g18-h10-no25",
+    "name": "Gaun G18 (Halaman 10) — Sage/hijau keabuan off-shoulder",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 270000,
+    "formattedPrice": "Rp270.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G18 (Katalog Hal. 10) warna Sage/hijau keabuan, off-shoulder, tulle. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G18 dari katalog resmi ArayaRent Makassar (Halaman 10). Detail busana: Sage/hijau keabuan, off-shoulder, tulle. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G18 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Sage/hijau keabuan"
+    ],
+    "rating": 4.8,
+    "reviewCount": 22,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 67500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 10, Kode: G18. BB: 45-55 kg. Kode G18 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g18"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0026",
+    "sku": "GAUN-026",
+    "slug": "gaun-g19-h10-no26",
+    "name": "Gaun G19 (Halaman 10) — Putih payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G19 (Katalog Hal. 10) warna Putih, payet, model duyung, V-neck. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G19 dari katalog resmi ArayaRent Makassar (Halaman 10). Detail busana: Putih, payet, model duyung, V-neck. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G19 dipakai tiga kali di PDF; gaun yang sama dengan halaman 11.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Putih"
+    ],
+    "rating": 4.8,
+    "reviewCount": 23,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": true,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 10, Kode: G19. BB: 45-55 kg. Kode G19 dipakai tiga kali di PDF; gaun yang sama dengan halaman 11",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g19"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0027",
+    "sku": "GAUN-027",
+    "slug": "gaun-g16-h11-no27",
+    "name": "Gaun G16 (Halaman 11) — Abu-abu/silver glitter",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 400000,
+    "formattedPrice": "Rp400.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G16 (Katalog Hal. 11) warna Abu-abu/silver, glitter, lengan 3/4, V-neck. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G16 dari katalog resmi ArayaRent Makassar (Halaman 11). Detail busana: Abu-abu/silver, glitter, lengan 3/4, V-neck. Rekomendasi berat badan: 52-65 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G16 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Abu-abu/silver"
+    ],
+    "rating": 4.8,
+    "reviewCount": 24,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 100000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 52 - 65 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 11, Kode: G16. BB: 52-65 kg. Kode G16 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g16"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0028",
+    "sku": "GAUN-028",
+    "slug": "gaun-g17-h11-no28",
+    "name": "Gaun G17 (Halaman 11) — Champagne/peach brokat",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G17 (Katalog Hal. 11) warna Champagne/peach, brokat, tulle, ekor panjang. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G17 dari katalog resmi ArayaRent Makassar (Halaman 11). Detail busana: Champagne/peach, brokat, tulle, ekor panjang. Rekomendasi berat badan: 45-58 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G17 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Champagne/peach"
+    ],
+    "rating": 4.8,
+    "reviewCount": 25,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 58 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 11, Kode: G17. BB: 45-58 kg. Kode G17 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g17"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0029",
+    "sku": "GAUN-029",
+    "slug": "gaun-g18-h11-no29",
+    "name": "Gaun G18 (Halaman 11) — Merah marun payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 270000,
+    "formattedPrice": "Rp270.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G18 (Katalog Hal. 11) warna Merah marun, payet, model duyung. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G18 dari katalog resmi ArayaRent Makassar (Halaman 11). Detail busana: Merah marun, payet, model duyung. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G18 dipakai tiga kali di PDF.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Merah marun"
+    ],
+    "rating": 4.8,
+    "reviewCount": 26,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 67500,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 11, Kode: G18. BB: 45-55 kg. Kode G18 dipakai tiga kali di PDF",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g18"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  },
+  {
+    "id": "prod-gaun-0030",
+    "sku": "GAUN-030",
+    "slug": "gaun-g19-h11-no30",
+    "name": "Gaun G19 (Halaman 11) — Putih payet",
+    "category": "Gaun Pesta",
+    "categorySlug": "gaun-pesta",
+    "categoryId": "cat-5",
+    "price": 300000,
+    "formattedPrice": "Rp300.000",
+    "duration": "3 hari",
+    "status": "Tersedia",
+    "image": "/images/cat-gaun-pesta.jpg",
+    "galleryImages": [
+      "/images/cat-gaun-pesta.jpg"
+    ],
+    "shortDescription": "Gaun Pesta G19 (Katalog Hal. 11) warna Putih, payet, model duyung, V-neck. Desain anggun eksklusif ArayaRent Makassar.",
+    "description": "Gaun Pesta elegan dengan kode G19 dari katalog resmi ArayaRent Makassar (Halaman 11). Detail busana: Putih, payet, model duyung, V-neck. Rekomendasi berat badan: 45-55 kg. Sangat cocok untuk resepsi pernikahan, gala dinner, wisuda, bridesmaid, dan pesta formal. Catatan katalog: Kode G19 dipakai tiga kali di PDF; gaun yang sama dengan halaman 10.",
+    "sizes": [
+      "All Size"
+    ],
+    "colors": [
+      "Putih"
+    ],
+    "rating": 4.8,
+    "reviewCount": 12,
+    "deposit": 50000,
+    "includes": [
+      "1x Gaun Pesta Eksklusif",
+      "Cover Bag Pelindung Busana ArayaRent",
+      "Hanger Khusus Gaun",
+      "Laundry Higienis & Dry Clean Siap Pakai"
+    ],
+    "isPopular": false,
+    "isFeatured": false,
+    "publicationStatus": "published",
+    "inventoryQuantity": 1,
+    "rentalDurationDays": 3,
+    "additionalDayPrice": 75000,
+    "lateFeePerDay": 25000,
+    "damagePolicy": "Dikenakan biaya perbaikan proporsional untuk kerusakan payet atau robek.",
+    "clothingType": "Gaun Pesta & Malam",
+    "material": "Satin Silk, Tulle Glitter & Payet Eksklusif",
+    "style": "Modern Couture / Pesta",
+    "waistMeasurement": "Rekomendasi Berat Badan: 45 - 55 kg",
+    "garmentLength": "135 - 145 cm (Gaun Panjang / Maxi)",
+    "recommendedHeight": "152 - 172 cm",
+    "condition": "Sangat Baik",
+    "adminNotes": "Input dari PDF Katalog Hal. 11, Kode: G19. BB: 45-55 kg. Kode G19 dipakai tiga kali di PDF; gaun yang sama dengan halaman 10",
+    "tags": [
+      "gaun pesta",
+      "gaun malam",
+      "dress",
+      "bridesmaid",
+      "wisuda",
+      "g19"
+    ],
+    "createdAt": "2026-11-03T08:00:00Z",
+    "updatedAt": "2026-11-03T08:00:00Z"
+  }
+]
