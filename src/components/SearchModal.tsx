@@ -91,7 +91,7 @@ export default function SearchModal({
             {/* Quick Filter Tags */}
             <div className="flex items-center gap-2 mt-4 flex-wrap text-xs">
               <span className="text-stone-500 font-medium text-[11px]">Tren Pencarian:</span>
-              {["Raugard", "Baju Bodo", "Jas Tutup", "Gaun Pesta", "Tenun Plum", "Kebaya"].map((tag) => (
+              {["Raugard", "Baju Bodo", "Jas Tutup", "Gaun Pesta", "Tenun Plum"].map((tag) => (
                 <button
                   key={tag}
                   type="button"

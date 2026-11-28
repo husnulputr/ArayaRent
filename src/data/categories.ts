@@ -62,26 +62,6 @@ export const categories: Category[] = [
     "isPublished": true
   },
   {
-    "id": "cat-6",
-    "name": "Kebaya",
-    "slug": "kebaya",
-    "image": "/images/cat-kebaya.jpg",
-    "count": 0,
-    "description": "Kebaya modern brokat Prancis bertabur payet elegan dengan padanan sarung batik sutra",
-    "displayOrder": 7,
-    "isPublished": true
-  },
-  {
-    "id": "cat-7",
-    "name": "Kaftan",
-    "slug": "kaftan",
-    "image": "/images/cat-kaftan.jpg",
-    "count": 0,
-    "description": "Kaftan sutra melayang dengan aplikasi bordir tangan halus untuk tampilan anggun bersahaja",
-    "displayOrder": 8,
-    "isPublished": true
-  },
-  {
     "id": "cat-8",
     "name": "Aksesoris",
     "slug": "aksesoris",

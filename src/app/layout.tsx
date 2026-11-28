@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     "Baju Bodo Makassar",
     "Jas Tutup Adat Bugis",
     "Gaun Pesta Makassar",
-    "Kebaya Wisuda Makassar",
+    "Busana Adat Makassar",
   ],
   authors: [{ name: "Araya Official Makassar" }],
 };

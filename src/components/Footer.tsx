@@ -55,7 +55,7 @@ export default function Footer() {
             </div>
 
             <p className="text-xs text-[#F7F5F0]/80 font-light leading-relaxed">
-              Galeri penyewaan busana adat dan gaun pesta eksklusif Araya Official di Kota Makassar. Menghadirkan keanggunan Baju Bodo, Jas Tutup, Kebaya, dan busana istimewa.
+              Galeri penyewaan busana adat dan gaun pesta eksklusif Araya Official di Kota Makassar. Menghadirkan keanggunan Baju Bodo, Jas Tutup, Gaun Pesta, dan busana istimewa.
             </p>
 
             {/* Social Icons Row */}
@@ -113,7 +113,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="#katalog" className="hover:text-gold transition-colors">
-                  Gaun Pesta & Kebaya Wisuda
+                  Gaun Pesta Eksklusif
                 </Link>
               </li>
               <li>

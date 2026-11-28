@@ -33,8 +33,6 @@ export default function ProductGrid({
     { label: "Jas Tutup Bugis", value: "jas-tutup" },
     { label: "Gaun Pesta", value: "gaun-pesta" },
     { label: "Jas Modern", value: "jas-modern" },
-    { label: "Kebaya", value: "kebaya" },
-    { label: "Kaftan", value: "kaftan" },
   ];
 
   // Date and Size Availability Filter state
