@@ -16,29 +16,80 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
 
   const isLoginPage = pathname === "/admin/login";
 
+  const [isAuthorized, setIsAuthorized] = useState(() => {
+    if (isLoginPage) return true;
+    const session = getAdminSession();
+    return Boolean(session && session.isAuthenticated);
+  });
+
   useEffect(() => {
-    if (!isLoginPage) {
-      const session = getAdminSession();
-      if (!session || !session.isAuthenticated) {
-        const supabase = getSupabaseBrowserClient();
-        if (supabase) {
-          supabase.auth.getUser().then(({ data, error }) => {
-            if (!data?.user || error) {
-              router.push("/admin/login");
+    if (isLoginPage) {
+      setIsAuthorized(true);
+      return;
+    }
+
+    const session = getAdminSession();
+    if (session && session.isAuthenticated) {
+      setIsAuthorized(true);
+      return;
+    }
+
+    // Periksa sesi langsung ke Supabase jika sessionStorage kosong (misal buka tab baru / refresh)
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      supabase.auth
+        .getUser()
+        .then((res: any) => {
+          const user = res?.data?.user;
+          const error = res?.error;
+          if (user && !error) {
+            // Pulihkan sesi ke sessionStorage agar komponen anak (Header/Sidebar) sinkron
+            const restoredSession = {
+              isAuthenticated: true,
+              user: {
+                id: user.id,
+                email: user.email || "admin@arayarent.id",
+                name: user.user_metadata?.full_name || "Admin Araya",
+                role: "admin",
+              },
+              mode: "live" as const,
+            };
+            if (typeof window !== "undefined") {
+              sessionStorage.setItem("arayarent_admin_session", JSON.stringify(restoredSession));
             }
-          }).catch(() => {
+            setIsAuthorized(true);
+          } else {
+            setIsAuthorized(false);
             router.push("/admin/login");
-          });
-        } else {
+          }
+        })
+        .catch(() => {
+          setIsAuthorized(false);
           router.push("/admin/login");
-        }
-      }
+        });
+    } else {
+      setIsAuthorized(false);
+      router.push("/admin/login");
     }
   }, [pathname, isLoginPage, router]);
 
-  // If on login page, render clean auth page
+  // Jika di halaman login, tampilkan halaman auth murni tanpa sidebar & shell
   if (isLoginPage) {
     return <>{children}</>;
+  }
+
+  // Tampilkan layar loading saat sesi sedang diverifikasi agar tidak ada glitch tampilan
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FFFCF7]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-3 border-[#5A294F]/30 border-t-[#5A294F] animate-spin" />
+          <p className="text-xs text-[#766F70] font-medium tracking-wide">
+            Memverifikasi akses administrator...
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
