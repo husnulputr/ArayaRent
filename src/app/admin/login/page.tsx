@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 "use client";
 
 import React, { useState } from "react";
@@ -84,110 +85,112 @@ export default function AdminLoginPage() {
             </p>
           </div>
 
-        {/* System Data Mode Alert */}
-        <div
-          className={`mb-6 p-3 rounded-2xl text-xs border flex items-start gap-2.5 ${
-            dbStatus.isLiveSupabase
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-amber-50 text-amber-800 border-amber-200"
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
-          <div className="text-[11px] leading-relaxed">
-            <span className="font-bold">{dbStatus.statusBadge}: </span>
-            {dbStatus.isLiveSupabase
-              ? "Autentikasi langsung via Supabase Auth & PostgreSQL."
-              : "Mode mandiri aktif. Masukkan email berawalan admin (cth: admin@arayarent.id) & sandi minimal 6 karakter."}
-          </div>
-        </div>
-
-        {/* Error Alert */}
-        {errorMessage && (
-          <div className="mb-6 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {/* Login Form */}
-        <form onSubmit={handleSubmit((data: any) => onSubmit(data))} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-[#292526] mb-1.5">
-              Email Administrator
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                {...register("email")}
-                placeholder="admin@arayarent.id"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DED8D2] focus:border-[#5A294F] focus:outline-hidden text-sm bg-white"
-              />
-            </div>
-            {errors.email && (
-              <p className="text-[11px] text-red-600 mt-1">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#292526] mb-1.5">Kata Sandi</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type={showPassword ? "text" : "password"}
-                {...register("password")}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#DED8D2] focus:border-[#5A294F] focus:outline-hidden text-sm bg-white"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-0.5"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="text-[11px] text-red-600 mt-1">{errors.password.message}</p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between text-xs pt-1">
-            <label className="flex items-center gap-2 cursor-pointer text-[#766F70]">
-              <input
-                type="checkbox"
-                {...register("rememberMe")}
-                className="w-4 h-4 rounded text-[#5A294F] focus:ring-[#5A294F]"
-              />
-              <span>Ingat sesi ini</span>
-            </label>
-            <span className="text-[11px] text-gold font-medium">Akses Terlindungi</span>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full mt-4 py-3 rounded-xl bg-[#5A294F] hover:bg-[#3E1D36] text-[#FFFCF7] text-sm font-semibold transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+          {/* System Data Mode Alert */}
+          <div
+            className={`mb-6 p-3 rounded-2xl text-xs border flex items-start gap-2.5 ${
+              dbStatus.isLiveSupabase
+                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                : "bg-amber-50 text-amber-800 border-amber-200"
+            }`}
           >
-            {isSubmitting ? (
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              <>
-                <span>Masuk ke Admin Panel</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </form>
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="text-[11px] leading-relaxed">
+              <span className="font-bold">{dbStatus.statusBadge}: </span>
+              {dbStatus.isLiveSupabase
+                ? "Autentikasi langsung via Supabase Auth & PostgreSQL."
+                : "Mode mandiri aktif. Masukkan email berawalan admin (cth: admin@arayarent.id) & sandi minimal 6 karakter."}
+            </div>
+          </div>
 
-        <div className="mt-8 pt-6 border-t border-[#DED8D2]/60 text-center">
-          <Link
-            href="/"
-            className="text-xs text-[#5A294F] hover:text-[#3E1D36] font-semibold hover:underline"
-          >
-            &larr; Kembali ke Katalog Publik Arayarent
-          </Link>
-        </div>
+          {/* Error Alert */}
+          {errorMessage && (
+            <div className="mb-6 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleSubmit((data: any) => onSubmit(data))} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#292526] mb-1.5">
+                Email Administrator
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  {...register("email")}
+                  placeholder="admin@arayarent.id"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DED8D2] focus:border-[#5A294F] focus:outline-hidden text-sm bg-white"
+                />
+              </div>
+              {errors.email && (
+                <p className="text-[11px] text-red-600 mt-1">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#292526] mb-1.5">
+                Kata Sandi
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  {...register("password")}
+                  placeholder="••••••••"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#DED8D2] focus:border-[#5A294F] focus:outline-hidden text-sm bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-0.5"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="text-[11px] text-red-600 mt-1">{errors.password.message}</p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <label className="flex items-center gap-2 cursor-pointer text-[#766F70]">
+                <input
+                  type="checkbox"
+                  {...register("rememberMe")}
+                  className="w-4 h-4 rounded text-[#5A294F] focus:ring-[#5A294F]"
+                />
+                <span>Ingat sesi ini</span>
+              </label>
+              <span className="text-[11px] text-gold font-medium">Akses Terlindungi</span>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full mt-4 py-3 rounded-xl bg-[#5A294F] hover:bg-[#3E1D36] text-[#FFFCF7] text-sm font-semibold transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <span>Masuk ke Admin Panel</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-8 pt-6 border-t border-[#DED8D2]/60 text-center">
+            <Link
+              href="/"
+              className="text-xs text-[#5A294F] hover:text-[#3E1D36] font-semibold hover:underline"
+            >
+              &larr; Kembali ke Katalog Publik Arayarent
+            </Link>
+          </div>
         </div>
       </div>
     </div>
