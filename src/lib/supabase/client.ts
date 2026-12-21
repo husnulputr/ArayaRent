@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { isSupabaseConfigured } from "./config";
+import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "./config";
 
 let clientInstance: ReturnType<typeof createBrowserClient> | null = null;
 
@@ -9,8 +9,8 @@ export function getSupabaseBrowserClient() {
   }
 
   if (!clientInstance) {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const supabaseUrl = getSupabaseUrl()!;
+    const supabaseAnonKey = getSupabaseAnonKey()!;
 
     clientInstance = createBrowserClient(supabaseUrl, supabaseAnonKey);
   }

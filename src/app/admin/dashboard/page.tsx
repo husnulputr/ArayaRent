@@ -32,6 +32,7 @@ import {
   Building,
   Image as ImageIcon,
   MapPin,
+  LogOut,
 } from "lucide-react";
 import StatCard from "@/components/admin/StatCard";
 import StatusBadge from "@/components/admin/StatusBadge";
@@ -39,8 +40,10 @@ import EmptyState from "@/components/admin/EmptyState";
 import ImportWizard from "@/components/admin/ImportWizard";
 import QuickWalkInModal from "@/components/admin/QuickWalkInModal";
 import QuickAvailabilityCheckerModal from "@/components/admin/QuickAvailabilityCheckerModal";
+import LogoutConfirmModal from "@/components/admin/LogoutConfirmModal";
 import { getDashboardStats, getDataSourceStatus } from "@/lib/data-layer/store";
 import { useRealtimeSync } from "@/lib/data-layer/useRealtimeSync";
+import { getAdminSession, AdminSession } from "@/lib/permissions/auth";
 import { formatRupiah, formatDateIndo, formatDateTimeIndo, ARAYA_GOOGLE_MAPS_URL } from "@/lib/utils/formatters";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/notifications";
 
@@ -55,6 +58,12 @@ export default function AdminDashboardPage() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isWalkInOpen, setIsWalkInOpen] = useState(false);
   const [isCheckerOpen, setIsCheckerOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+
+  // Admin session & recent table filter
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(null);
+  const [recentSearch, setRecentSearch] = useState("");
+  const [recentStatusFilter, setRecentStatusFilter] = useState<string>("all");
 
   // Operational Agenda Tab
   const [agendaTab, setAgendaTab] = useState<"pickups" | "returns" | "verifications">("pickups");
@@ -70,7 +79,12 @@ export default function AdminDashboardPage() {
       setStats(data);
       const now = new Date();
       setLastSyncTime(
-        now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " WITA"
+        now.toLocaleTimeString("id-ID", {
+          timeZone: "Asia/Makassar",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }) + " WITA"
       );
     } finally {
       setIsLoading(false);
@@ -79,8 +93,15 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
+    setAdminSession(getAdminSession());
     loadStats();
-    setCurrentMonthName(new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" }));
+    setCurrentMonthName(
+      new Date().toLocaleDateString("id-ID", {
+        timeZone: "Asia/Makassar",
+        month: "long",
+        year: "numeric",
+      })
+    );
   }, []);
 
   // Universal Real-time reactive updates
@@ -138,6 +159,21 @@ export default function AdminDashboardPage() {
                   <span>Sinkronisasi: {lastSyncTime}</span>
                 </span>
               )}
+
+              {/* Logged-in Admin Badge */}
+              {adminSession?.user && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F7F5F0] text-[#5A294F] border border-[#DED8D2]">
+                  Operator: {adminSession.user.name}
+                </span>
+              )}
+
+              {/* Live Published Catalog Count Badge */}
+              <Link
+                href="/admin/products"
+                className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#5A294F]/10 text-[#5A294F] border border-[#5A294F]/20 hover:bg-[#5A294F] hover:text-white transition"
+              >
+                Katalog Aktif: {stats.publishedProducts} / {stats.totalProducts} Busana
+              </Link>
             </div>
 
             <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#292526] tracking-tight">
@@ -212,6 +248,17 @@ export default function AdminDashboardPage() {
               title="Perbarui data sekarang"
             >
               <RefreshCw className={`w-4 h-4 text-[#5A294F] ${isRefreshing ? "animate-spin" : ""}`} />
+            </button>
+
+            {/* Quick Dashboard Logout */}
+            <button
+              type="button"
+              onClick={() => setIsLogoutModalOpen(true)}
+              className="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              title="Keluar dari Admin Panel"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Keluar</span>
             </button>
           </div>
         </div>
@@ -812,6 +859,54 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="space-y-3">
+            {/* Unit Readiness Visual Distribution */}
+            {stats.totalUnits > 0 && (
+              <div className="p-3.5 rounded-2xl bg-[#FFFCF7] border border-[#DED8D2]/80 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#292526]">
+                  <span>Tingkat Kesiapan Stok</span>
+                  <span className="text-[#5A294F] font-bold">
+                    {Math.round((stats.availableUnits / stats.totalUnits) * 100)}% Siap Sewa
+                  </span>
+                </div>
+                <div className="h-2.5 w-full rounded-full bg-stone-200 overflow-hidden flex">
+                  <div
+                    className="bg-emerald-500 h-full transition-all"
+                    style={{ width: `${(stats.availableUnits / stats.totalUnits) * 100}%` }}
+                    title={`Tersedia: ${stats.availableUnits}`}
+                  />
+                  <div
+                    className="bg-blue-500 h-full transition-all"
+                    style={{ width: `${((stats.reservedUnits || 0) / stats.totalUnits) * 100}%` }}
+                    title={`Direservasi: ${stats.reservedUnits || 0}`}
+                  />
+                  <div
+                    className="bg-[#5A294F] h-full transition-all"
+                    style={{ width: `${(stats.rentedUnits / stats.totalUnits) * 100}%` }}
+                    title={`Disewa: ${stats.rentedUnits}`}
+                  />
+                  <div
+                    className="bg-amber-500 h-full transition-all"
+                    style={{ width: `${(stats.maintenanceUnits / stats.totalUnits) * 100}%` }}
+                    title={`Perawatan: ${stats.maintenanceUnits}`}
+                  />
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#766F70]">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    Tersedia ({stats.availableUnits})
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#5A294F]" />
+                    Disewa ({stats.rentedUnits})
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    Perawatan ({stats.maintenanceUnits})
+                  </span>
+                </div>
+              </div>
+            )}
+
             {stats.maintenanceUnits > 0 ? (
               <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
                 <p className="font-bold flex items-center gap-1.5">
@@ -874,47 +969,113 @@ export default function AdminDashboardPage() {
               onAction={() => setIsWalkInOpen(true)}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#F7F5F0] text-[#766F70] uppercase font-bold text-[10px]">
-                  <tr>
-                    <th className="p-3 rounded-l-xl">No. Booking</th>
-                    <th className="p-3">Pelanggan</th>
-                    <th className="p-3">Busana Sewa</th>
-                    <th className="p-3">Periode</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3 rounded-r-xl">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DED8D2]/60">
-                  {stats.recentBookings.map((b: any) => (
-                    <tr key={b.id} className="hover:bg-stone-50 transition">
-                      <td className="p-3 font-bold text-[#5A294F]">
-                        <Link href={`/admin/bookings/${b.id}`} className="hover:underline flex items-center gap-1">
-                          <span>{b.bookingNumber}</span>
-                          <ExternalLink className="w-3 h-3 opacity-60" />
-                        </Link>
-                      </td>
-                      <td className="p-3">
-                        <div className="font-semibold text-[#292526]">{b.customerName}</div>
-                        <div className="text-[11px] text-[#766F70]">{b.customerPhone}</div>
-                      </td>
-                      <td className="p-3 font-medium text-[#292526]">
-                        {b.items?.[0]?.productName || "Paket Busana"}
-                      </td>
-                      <td className="p-3 text-[#766F70]">
-                        {formatDateIndo(b.startDate)} - {formatDateIndo(b.endDate)}
-                      </td>
-                      <td className="p-3">
-                        <StatusBadge status={b.bookingStatus} />
-                      </td>
-                      <td className="p-3 font-bold text-[#292526]">
-                        {formatRupiah(b.totalAmount)}
-                      </td>
-                    </tr>
+            <div className="space-y-3">
+              {/* Quick Search & Status Filter */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="relative flex-1 max-w-xs">
+                  <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={recentSearch}
+                    onChange={(e) => setRecentSearch(e.target.value)}
+                    placeholder="Cari nama, HP, atau no. booking..."
+                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#DED8D2] bg-[#FFFCF7] focus:bg-white focus:border-[#5A294F] focus:outline-hidden text-xs"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  {[
+                    { id: "all", label: "Semua" },
+                    { id: "pending", label: "Pending" },
+                    { id: "confirmed", label: "Konfirmasi" },
+                    { id: "ongoing", label: "Berjalan" },
+                    { id: "completed", label: "Selesai" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setRecentStatusFilter(tab.id)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                        recentStatusFilter === tab.id
+                          ? "bg-[#5A294F] text-white"
+                          : "bg-[#F7F5F0] text-[#766F70] hover:text-[#292526]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
                   ))}
-                </tbody>
-              </table>
+                </div>
+              </div>
+
+              {(() => {
+                const q = recentSearch.trim().toLowerCase();
+                const filtered = stats.recentBookings.filter((b: any) => {
+                  const matchesStatus =
+                    recentStatusFilter === "all" || b.bookingStatus === recentStatusFilter;
+                  const matchesQuery =
+                    !q ||
+                    b.bookingNumber?.toLowerCase().includes(q) ||
+                    b.customerName?.toLowerCase().includes(q) ||
+                    b.customerPhone?.toLowerCase().includes(q) ||
+                    b.items?.[0]?.productName?.toLowerCase().includes(q);
+                  return matchesStatus && matchesQuery;
+                });
+
+                if (filtered.length === 0) {
+                  return (
+                    <p className="text-xs text-[#766F70] text-center py-6 bg-[#F7F5F0]/50 rounded-2xl border border-dashed border-[#DED8D2]">
+                      Tidak ada transaksi yang cocok dengan filter pencarian.
+                    </p>
+                  );
+                }
+
+                return (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#F7F5F0] text-[#766F70] uppercase font-bold text-[10px]">
+                        <tr>
+                          <th className="p-3 rounded-l-xl">No. Booking</th>
+                          <th className="p-3">Pelanggan</th>
+                          <th className="p-3">Busana Sewa</th>
+                          <th className="p-3">Periode</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3 rounded-r-xl">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#DED8D2]/60">
+                        {filtered.map((b: any) => (
+                          <tr key={b.id} className="hover:bg-stone-50 transition">
+                            <td className="p-3 font-bold text-[#5A294F]">
+                              <Link
+                                href={`/admin/bookings/${b.id}`}
+                                className="hover:underline flex items-center gap-1"
+                              >
+                                <span>{b.bookingNumber}</span>
+                                <ExternalLink className="w-3 h-3 opacity-60" />
+                              </Link>
+                            </td>
+                            <td className="p-3">
+                              <div className="font-semibold text-[#292526]">{b.customerName}</div>
+                              <div className="text-[11px] text-[#766F70]">{b.customerPhone}</div>
+                            </td>
+                            <td className="p-3 font-medium text-[#292526]">
+                              {b.items?.[0]?.productName || "Paket Busana"}
+                            </td>
+                            <td className="p-3 text-[#766F70]">
+                              {formatDateIndo(b.startDate)} - {formatDateIndo(b.endDate)}
+                            </td>
+                            <td className="p-3">
+                              <StatusBadge status={b.bookingStatus} />
+                            </td>
+                            <td className="p-3 font-bold text-[#292526]">
+                              {formatRupiah(b.totalAmount)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
             </div>
           )}
         </div>
@@ -1029,6 +1190,13 @@ export default function AdminDashboardPage() {
       <QuickAvailabilityCheckerModal
         isOpen={isCheckerOpen}
         onClose={() => setIsCheckerOpen(false)}
+      />
+
+      {/* Shared Logout Confirmation Modal */}
+      <LogoutConfirmModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        userEmail={adminSession?.user?.email}
       />
     </div>
   );

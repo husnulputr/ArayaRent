@@ -153,17 +153,29 @@ export function getAdminSession(): AdminSession | null {
 }
 
 export async function logoutAdmin(): Promise<void> {
-  if (isSupabaseConfigured()) {
-    const supabase = getSupabaseBrowserClient();
-    if (supabase) {
-      await supabase.auth.signOut();
+  try {
+    if (isSupabaseConfigured()) {
+      const supabase = getSupabaseBrowserClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
     }
-  }
 
-  if (typeof window !== "undefined") {
-    sessionStorage.removeItem(SESSION_KEY);
-    localStorage.removeItem(SESSION_KEY);
-    document.cookie = "arayarent_admin_token=; path=/; max-age=0";
-    window.location.href = "/admin/login";
+    if (typeof window !== "undefined") {
+      await fetch("/api/admin/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    }
+  } catch {
+    // Ensure local session cleanup and redirect always complete even on network failure
+  } finally {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      document.cookie =
+        "arayarent_admin_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+      window.location.replace("/admin/login");
+    }
   }
 }

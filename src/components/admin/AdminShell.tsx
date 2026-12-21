@@ -16,11 +16,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
 
   const isLoginPage = pathname === "/admin/login";
 
-  const [isAuthorized, setIsAuthorized] = useState(() => {
-    if (isLoginPage) return true;
-    const session = getAdminSession();
-    return Boolean(session && session.isAuthenticated);
-  });
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(isLoginPage);
 
   useEffect(() => {
     if (isLoginPage) {
@@ -78,22 +74,21 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  // Tampilkan layar loading saat sesi sedang diverifikasi agar tidak ada glitch tampilan
-  if (!isAuthorized) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FFFCF7]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-3 border-[#5A294F]/30 border-t-[#5A294F] animate-spin" />
-          <p className="text-xs text-[#766F70] font-medium tracking-wide">
-            Memverifikasi akses administrator...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+  // Render layout dan children selalu agar segmen rute tidak di-drop saat validasi Next.js,
+  // sambil menutup layar dengan overlay verifikasi hingga status otorisasi dikonfirmasi.
   return (
-    <div className="min-h-screen flex bg-[#FFFCF7] text-[#292526]">
+    <div className="min-h-screen flex bg-[#FFFCF7] text-[#292526] relative">
+      {!isAuthorized && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#FFFCF7]">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-8 h-8 rounded-full border-3 border-[#5A294F]/30 border-t-[#5A294F] animate-spin" />
+            <p className="text-xs text-[#766F70] font-medium tracking-wide">
+              Memverifikasi akses administrator...
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Sidebar */}
       <AdminSidebar
         isCollapsed={isCollapsed}

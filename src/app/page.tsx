@@ -19,7 +19,7 @@ import { products } from "@/data/products";
 import { Product, SiteSettings } from "@/types";
 import { getProducts, getSiteSettings } from "@/lib/data-layer/store";
 import { useRealtimeSync } from "@/lib/data-layer/useRealtimeSync";
-import { addDaysToDate } from "@/lib/utils/formatters";
+import { loadStoredCart, mergeCartItem, saveStoredCart } from "@/lib/utils/cart-storage";
 
 export default function HomePage() {
   // Application State - Deduplicate to guarantee unique keys across renders
@@ -38,6 +38,19 @@ export default function HomePage() {
 
   // Load published products from data layer with real-time reactive sync
   const refreshCatalog = async () => {
+    let localPublished: Product[] = [];
+    try {
+      const rawLocal = localStorage.getItem("arayarent_cms_products");
+      if (rawLocal) {
+        const parsed = JSON.parse(rawLocal);
+        if (Array.isArray(parsed)) {
+          localPublished = parsed.filter(
+            (p: any) => p && (p.publicationStatus || "published") === "published"
+          );
+        }
+      }
+    } catch {}
+
     try {
       const res = await fetch(`/api/products?publicationStatus=published&_t=${Date.now()}`, {
         cache: "no-store",
@@ -45,16 +58,18 @@ export default function HomePage() {
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.products) && data.products.length > 0) {
-          const seen = new Set<string>();
-          const unique = data.products.filter((p: Product) => {
-            if (!p || !p.id || seen.has(p.id)) return false;
-            seen.add(p.id);
+          const seenIds = new Set<string>();
+          const seenSkus = new Set<string>();
+          const combined = [...data.products, ...localPublished.filter((lp: any) => lp._localOnly)];
+          const unique = combined.filter((p: Product) => {
+            if (!p || !p.id || seenIds.has(p.id)) return false;
+            const skuKey = p.sku?.toUpperCase();
+            if (skuKey && seenSkus.has(skuKey)) return false;
+            seenIds.add(p.id);
+            if (skuKey) seenSkus.add(skuKey);
             return true;
           });
           setCatalogProducts(unique);
-          try {
-            localStorage.setItem("arayarent_cms_products", JSON.stringify(data.products));
-          } catch {}
           return;
         }
       }
@@ -62,7 +77,7 @@ export default function HomePage() {
       // Fallback
     }
 
-    getProducts({ publicationStatus: "published", pageSize: 200 }).then((res) => {
+    getProducts({ publicationStatus: "published", pageSize: 500 }).then((res) => {
       if (res.products && res.products.length > 0) {
         const seen = new Set<string>();
         const unique = res.products.filter((p) => {
@@ -84,6 +99,7 @@ export default function HomePage() {
 
   useEffect(() => {
     refreshAll();
+    setCartItems(loadStoredCart());
   }, []);
 
   useRealtimeSync(() => {
@@ -139,24 +155,26 @@ export default function HomePage() {
   };
 
   // Cart handler
+  const updateCart = (updater: (prev: CartItem[]) => CartItem[]) => {
+    setCartItems((prev) => {
+      const next = updater(prev);
+      saveStoredCart(next);
+      return next;
+    });
+  };
+
   const handleAddToCart = (
     product: Product,
     size: string,
     startDate: string,
     endDate?: string,
-    durationDays?: number
+    durationDays?: number,
+    quantity: number = 1
   ) => {
-    const finalEnd = endDate || addDaysToDate(startDate, durationDays || 3);
-    const newItem: CartItem = {
-      id: `${product.id}-${size}-${Date.now()}`,
-      product,
-      size,
-      startDate,
-      endDate: finalEnd,
-      durationDays: durationDays || 3,
-    };
-    setCartItems((prev) => [...prev, newItem]);
-    showToast(`"${product.name}" (Ukuran ${size}) dimasukkan ke Tas Sewa!`);
+    updateCart((prev) =>
+      mergeCartItem(prev, product, size, startDate, endDate, durationDays, quantity)
+    );
+    showToast(`${quantity}x "${product.name}" (Size ${size}) masuk ke Keranjang!`);
   };
 
   const handleDirectCheckout = (
@@ -164,24 +182,24 @@ export default function HomePage() {
     size: string,
     startDate: string,
     endDate?: string,
-    durationDays?: number
+    durationDays?: number,
+    quantity: number = 1
   ) => {
-    const finalEnd = endDate || addDaysToDate(startDate, durationDays || 3);
-    const newItem: CartItem = {
-      id: `${product.id}-${size}-${Date.now()}`,
-      product,
-      size,
-      startDate,
-      endDate: finalEnd,
-      durationDays: durationDays || 3,
-    };
-    setCartItems([newItem]);
+    const directItems = mergeCartItem([], product, size, startDate, endDate, durationDays, quantity);
+    setCartItems(directItems);
+    saveStoredCart(directItems);
     setSelectedQuickViewProduct(null);
     setIsCheckoutOpen(true);
   };
 
+  const handleUpdateCartQuantity = (id: string, nextQty: number) => {
+    updateCart((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, quantity: Math.max(1, nextQty) } : item))
+    );
+  };
+
   const handleRemoveCartItem = (id: string) => {
-    setCartItems(cartItems.filter((item) => item.id !== id));
+    updateCart((prev) => prev.filter((item) => item.id !== id));
   };
 
   // Search submission from Hero or Search Modal
@@ -196,18 +214,30 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-[#292526] selection:bg-royal-plum selection:text-white">
-      {/* Toast Notification */}
+      {/* Toast Notification with quick Cart button */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-royal-plum text-ivory px-5 py-3 rounded-2xl shadow-2xl border border-gold/40 text-xs sm:text-sm font-medium animate-bounce flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-gold" />
+        <div className="fixed bottom-6 right-6 z-50 bg-royal-plum text-ivory px-4 py-3 rounded-2xl shadow-2xl border border-gold/40 text-xs sm:text-sm font-medium flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3">
+          <span className="w-2 h-2 rounded-full bg-gold shrink-0" />
           <span>{toastMessage}</span>
+          {cartItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setToastMessage(null);
+                setIsCartOpen(true);
+              }}
+              className="px-2.5 py-1 rounded-full bg-gold text-[#292526] text-[11px] font-bold hover:brightness-110 transition cursor-pointer shrink-0"
+            >
+              Lihat Keranjang
+            </button>
+          )}
         </div>
       )}
 
       {/* 1. Header with exact reference logo arayarent & rounded pill bar */}
       <Navbar
         wishlistCount={wishlist.length}
-        cartCount={cartItems.length}
+        cartCount={cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0)}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenWishlist={() => setIsWishlistOpen(true)}
@@ -271,6 +301,7 @@ export default function HomePage() {
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
         onRemoveItem={handleRemoveCartItem}
+        onUpdateQuantity={handleUpdateCartQuantity}
         onCheckout={() => {
           setIsCartOpen(false);
           setIsCheckoutOpen(true);
@@ -302,6 +333,7 @@ export default function HomePage() {
         items={cartItems}
         onOrderSuccess={() => {
           setCartItems([]);
+          saveStoredCart([]);
         }}
       />
 

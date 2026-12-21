@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProductsFromDisk, saveProductsToDisk } from "@/lib/catalog-photos";
-import { formatRupiah } from "@/lib/utils/formatters";
-import type { Product } from "@/types";
+import {
+  deleteServerProduct,
+  getServerProducts,
+  updateServerProduct,
+  upsertServerProducts,
+} from "@/lib/supabase/products-server";
 
 /**
  * GET /api/products
- * Returns the authoritative list of products directly from server disk with real-time freshness
+ * Returns the authoritative list of products from Supabase + server disk with real-time freshness
  */
 export async function GET(req: NextRequest) {
   try {
@@ -14,7 +17,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search");
     const publicationStatus = searchParams.get("publicationStatus") || "published";
 
-    let products = getProductsFromDisk();
+    let products = await getServerProducts();
 
     // Deduplicate to guarantee absolute uniqueness
     const seen = new Set<string>();
@@ -74,49 +77,29 @@ export async function GET(req: NextRequest) {
 
 /**
  * POST /api/products
- * Creates a new product and persists directly to disk
+ * Creates one or a batch of products and persists to Supabase + server disk/cache
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const products = getProductsFromDisk();
 
-    const newId = body.id || `prod-${Date.now()}`;
-    const newProduct: Product = {
-      id: newId,
-      sku: body.sku || `AR-${Date.now().toString().slice(-4)}`,
-      name: body.name || "Busana Adat Baru",
-      slug: body.slug || `busana-${Date.now()}`,
-      category: body.category || "Baju Bodo",
-      categorySlug: body.categorySlug || "baju-bodo",
-      price: Number(body.price) || 150000,
-      formattedPrice: formatRupiah(Number(body.price) || 150000),
-      duration: body.duration || "3 Hari",
-      rentalDurationDays: Number(body.rentalDurationDays) || 3,
-      additionalDayPrice: Number(body.additionalDayPrice) || 35000,
-      deposit: Number(body.deposit) || 50000,
-      image: body.image || "/images/hero-baju-bodo.jpg",
-      sizes: Array.isArray(body.sizes) && body.sizes.length > 0 ? body.sizes : ["All Size"],
-      status: body.status || "Tersedia",
-      description: body.description || "",
-      includes: Array.isArray(body.includes) ? body.includes : ["Atasan", "Sarung Lipa Sabbe", "Aksesoris"],
-      colors: Array.isArray(body.colors) ? body.colors : ["Gold"],
-      isPopular: !!body.isPopular,
-      isFeatured: !!body.isFeatured,
-      rating: 5.0,
-      reviewCount: 0,
-      inventoryQuantity: Number(body.inventoryQuantity) || 2,
-      publicationStatus: body.publicationStatus || "published",
-      galleryImages: Array.isArray(body.galleryImages) ? body.galleryImages : [body.image || "/images/hero-baju-bodo.jpg"],
-      updatedAt: new Date().toISOString(),
-    };
+    if (Array.isArray(body.products)) {
+      const result = await upsertServerProducts(body.products);
+      return NextResponse.json({
+        success: true,
+        products: result.products,
+        syncedToSupabase: result.syncedToSupabase,
+        durable: result.durable,
+        timestamp: Date.now(),
+      });
+    }
 
-    const updated = [newProduct, ...products];
-    saveProductsToDisk(updated);
-
+    const result = await upsertServerProducts([body]);
     return NextResponse.json({
       success: true,
-      product: newProduct,
+      product: result.products[0],
+      syncedToSupabase: result.syncedToSupabase,
+      durable: result.durable,
       timestamp: Date.now(),
     });
   } catch (error: any) {
@@ -130,7 +113,7 @@ export async function POST(req: NextRequest) {
 
 /**
  * PUT /api/products
- * Updates an existing product and persists directly to disk
+ * Updates an existing product and persists to Supabase + server disk/cache
  */
 export async function PUT(req: NextRequest) {
   try {
@@ -141,29 +124,14 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ success: false, error: "ID produk wajib diisi." }, { status: 400 });
     }
 
-    const products = getProductsFromDisk();
-    const idx = products.findIndex((p) => p.id === id || p.sku === id);
-
-    if (idx === -1) {
-      return NextResponse.json({ success: false, error: "Produk tidak ditemukan di server." }, { status: 404 });
+    const result = await updateServerProduct(id, updates);
+    if (!result.success) {
+      return NextResponse.json({ success: false, error: result.error }, { status: 404 });
     }
-
-    const current = products[idx];
-    const updatedProduct: Product = {
-      ...current,
-      ...updates,
-      price: updates.price ? Number(updates.price) : current.price,
-      formattedPrice: updates.price ? formatRupiah(Number(updates.price)) : current.formattedPrice,
-      deposit: updates.deposit ? Number(updates.deposit) : current.deposit,
-      updatedAt: new Date().toISOString(),
-    };
-
-    products[idx] = updatedProduct;
-    saveProductsToDisk(products);
 
     return NextResponse.json({
       success: true,
-      product: updatedProduct,
+      product: result.product,
       timestamp: Date.now(),
     });
   } catch (error: any) {
@@ -177,7 +145,7 @@ export async function PUT(req: NextRequest) {
 
 /**
  * DELETE /api/products
- * Deletes or archives a product from disk
+ * Deletes a product from Supabase + server disk/cache
  */
 export async function DELETE(req: NextRequest) {
   try {
@@ -188,15 +156,10 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ success: false, error: "ID produk wajib diisi." }, { status: 400 });
     }
 
-    let products = getProductsFromDisk();
-    const beforeCount = products.length;
-    products = products.filter((p) => p.id !== id && p.sku !== id);
-
-    if (products.length === beforeCount) {
-      return NextResponse.json({ success: false, error: "Produk tidak ditemukan." }, { status: 404 });
+    const result = await deleteServerProduct(id);
+    if (!result.success) {
+      return NextResponse.json({ success: false, error: result.error }, { status: 404 });
     }
-
-    saveProductsToDisk(products);
 
     return NextResponse.json({
       success: true,

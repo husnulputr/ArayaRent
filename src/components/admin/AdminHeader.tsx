@@ -1,22 +1,37 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Menu, Database, ShieldCheck, User, LogOut, ExternalLink, Bell } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  Menu,
+  Database,
+  ShieldCheck,
+  LogOut,
+  ExternalLink,
+  Bell,
+  LayoutDashboard,
+  CalendarCheck,
+  ChevronDown,
+} from "lucide-react";
 import AdminBreadcrumbs from "./AdminBreadcrumbs";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 import { getDataSourceStatus, getBookings } from "@/lib/data-layer/store";
 import { useRealtimeSync } from "@/lib/data-layer/useRealtimeSync";
-import { getAdminSession, logoutAdmin } from "@/lib/permissions/auth";
+import { getAdminSession } from "@/lib/permissions/auth";
 
 interface AdminHeaderProps {
   onOpenMobileSidebar: () => void;
 }
 
 export default function AdminHeader({ onOpenMobileSidebar }: AdminHeaderProps) {
+  const pathname = usePathname();
   const [dbStatus, setDbStatus] = useState<any>(null);
   const [session, setSession] = useState<any>(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const loadPending = async () => {
     try {
@@ -29,7 +44,27 @@ export default function AdminHeader({ onOpenMobileSidebar }: AdminHeaderProps) {
     setDbStatus(getDataSourceStatus());
     setSession(getAdminSession());
     loadPending();
-  }, []);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
 
   useRealtimeSync(() => {
     loadPending();
@@ -78,7 +113,7 @@ export default function AdminHeader({ onOpenMobileSidebar }: AdminHeaderProps) {
               />
             </span>
             <Database className="w-3.5 h-3.5 shrink-0 opacity-70" />
-            <span className="truncate max-w-[200px] font-medium">{dbStatus.statusBadge}</span>
+            <span className="truncate max-w-50 font-medium">{dbStatus.statusBadge}</span>
           </div>
         )}
 
@@ -112,68 +147,123 @@ export default function AdminHeader({ onOpenMobileSidebar }: AdminHeaderProps) {
           <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform text-gold" />
         </a>
 
-        {/* Profile Dropdown */}
-        <div className="relative">
+        {/* Profile Dropdown & Quick Logout */}
+        <div className="flex items-center gap-2">
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+              aria-expanded={isProfileMenuOpen}
+              aria-haspopup="menu"
+              className="flex items-center gap-2 p-1 sm:p-1.5 sm:pr-2.5 rounded-full hover:bg-[#F7F5F0] transition border border-transparent hover:border-[#DED8D2] cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-full bg-linear-to-tr from-[#3E1D36] to-[#5A294F] text-[#FFFCF7] ring-2 ring-gold/40 flex items-center justify-center font-serif font-bold text-sm shadow-2xs">
+                {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "A"}
+              </div>
+              <div className="hidden sm:block text-left">
+                <div className="text-xs font-bold text-[#292526] leading-none truncate max-w-30">
+                  {session?.user?.name || "Administrator"}
+                </div>
+                <div className="text-[10px] text-gold font-semibold tracking-wider uppercase leading-tight mt-0.5">
+                  {session?.user?.role || "Admin"}
+                </div>
+              </div>
+              <ChevronDown
+                className={`hidden sm:block w-3.5 h-3.5 text-[#766F70] transition-transform ${
+                  isProfileMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {isProfileMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#DED8D2] py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+              >
+                <div className="px-4 py-2.5 border-b border-[#DED8D2]/60 bg-[#F7F5F0]/40">
+                  <p className="text-xs font-bold text-[#292526]">
+                    {session?.user?.name || "Administrator"}
+                  </p>
+                  <p className="text-[11px] text-[#766F70] truncate mt-0.5">
+                    {session?.user?.email || "admin@arayarent.id"}
+                  </p>
+                </div>
+
+                <div className="p-1.5 space-y-0.5">
+                  <Link
+                    href="/admin/dashboard"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
+                  >
+                    <LayoutDashboard className="w-4 h-4 text-[#5A294F]" />
+                    <span>Dashboard Utama</span>
+                  </Link>
+                  <Link
+                    href="/admin/bookings"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
+                  >
+                    <CalendarCheck className="w-4 h-4 text-[#5A294F]" />
+                    <span>Kelola Booking</span>
+                  </Link>
+                  <Link
+                    href="/admin/settings"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-[#5A294F]" />
+                    <span>Pengaturan Sistem</span>
+                  </Link>
+                  <a
+                    href="/"
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="sm:hidden flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
+                  >
+                    <ExternalLink className="w-4 h-4 text-gold" />
+                    <span>Katalog Publik</span>
+                  </a>
+                </div>
+
+                <div className="border-t border-[#DED8D2]/60 my-1" />
+
+                <div className="p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProfileMenuOpen(false);
+                      setIsLogoutModalOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition text-left cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Logout dari Panel</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Direct Header Logout Button */}
           <button
             type="button"
-            onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-            className="flex items-center gap-2.5 p-1 sm:p-1.5 sm:pr-3 rounded-full hover:bg-[#F7F5F0] transition border border-transparent hover:border-[#DED8D2] cursor-pointer"
+            onClick={() => setIsLogoutModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-semibold transition shadow-2xs cursor-pointer"
+            title="Keluar dari Admin Panel"
+            aria-label="Keluar dari Admin Panel"
           >
-            <div className="w-8 h-8 rounded-full bg-linear-to-tr from-[#3E1D36] to-[#5A294F] text-[#FFFCF7] ring-2 ring-gold/40 flex items-center justify-center font-serif font-bold text-sm shadow-2xs">
-              {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "A"}
-            </div>
-            <div className="hidden sm:block text-left">
-              <div className="text-xs font-bold text-[#292526] leading-none truncate max-w-[120px]">
-                {session?.user?.name || "Administrator"}
-              </div>
-              <div className="text-[10px] text-gold font-semibold tracking-wider uppercase leading-tight mt-0.5">
-                {session?.user?.role || "Super Admin"}
-              </div>
-            </div>
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">Logout</span>
           </button>
-
-          {isProfileMenuOpen && (
-            <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-[#DED8D2] py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-4 py-2.5 border-b border-[#DED8D2]/60 bg-[#F7F5F0]/40">
-                <p className="text-xs font-bold text-[#292526]">{session?.user?.name || "Administrator"}</p>
-                <p className="text-[11px] text-[#766F70] truncate mt-0.5">{session?.user?.email || "admin@arayarent.id"}</p>
-              </div>
-
-              <div className="p-1">
-                <a
-                  href="/admin/settings"
-                  onClick={() => setIsProfileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
-                >
-                  <ShieldCheck className="w-4 h-4 text-[#5A294F]" />
-                  <span>Pengaturan Sistem</span>
-                </a>
-                <a
-                  href="/"
-                  target="_blank"
-                  className="sm:hidden flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
-                >
-                  <ExternalLink className="w-4 h-4 text-gold" />
-                  <span>Katalog Publik</span>
-                </a>
-              </div>
-
-              <div className="border-t border-[#DED8D2]/60 my-1" />
-
-              <div className="p-1">
-                <button
-                  type="button"
-                  onClick={logoutAdmin}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition text-left cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Logout dari Panel</span>
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
+
+      <LogoutConfirmModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        userEmail={session?.user?.email}
+      />
     </header>
   );
 }

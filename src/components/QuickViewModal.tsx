@@ -13,19 +13,36 @@ import {
   ArrowRight,
   Maximize2,
   AlertCircle,
-  Loader2,
+  Minus,
+  Plus,
+  MessageCircle,
 } from "lucide-react";
 import { Product } from "@/types";
 import { useRealtimeSync } from "@/lib/data-layer/useRealtimeSync";
-import { addDaysToDate, calculateDaysBetween } from "@/lib/utils/formatters";
+import { addDaysToDate, calculateDaysBetween, formatRupiah } from "@/lib/utils/formatters";
+import { formatReadableDateIndo } from "@/lib/utils/cart-storage";
 
 interface QuickViewModalProps {
   product: Product | null;
   onClose: () => void;
   isWishlisted: boolean;
   onToggleWishlist: (product: Product) => void;
-  onAddToCart: (product: Product, size: string, startDate: string, endDate?: string, durationDays?: number) => void;
-  onDirectCheckout?: (product: Product, size: string, startDate: string, endDate?: string, durationDays?: number) => void;
+  onAddToCart: (
+    product: Product,
+    size: string,
+    startDate: string,
+    endDate?: string,
+    durationDays?: number,
+    quantity?: number
+  ) => void;
+  onDirectCheckout?: (
+    product: Product,
+    size: string,
+    startDate: string,
+    endDate?: string,
+    durationDays?: number,
+    quantity?: number
+  ) => void;
 }
 
 export default function QuickViewModal({
@@ -41,6 +58,7 @@ export default function QuickViewModal({
   const [rentalDate, setRentalDate] = useState<string>("");
   const [returnDate, setReturnDate] = useState<string>("");
   const [durationDays, setDurationDays] = useState<number>(3);
+  const [quantity, setQuantity] = useState<number>(1);
   const [todayStr, setTodayStr] = useState<string>("");
   const [isCheckingAvail, setIsCheckingAvail] = useState(false);
   const [availStatus, setAvailStatus] = useState<{
@@ -53,6 +71,7 @@ export default function QuickViewModal({
     if (product) {
       setSelectedSize(product.sizes?.[0] || "All Size");
       setActiveImageIndex(0);
+      setQuantity(1);
       const today = new Date().toISOString().slice(0, 10);
       const defaultDuration = product.rentalDurationDays || 3;
       setTodayStr(today);
@@ -117,21 +136,17 @@ export default function QuickViewModal({
   if (!product) return null;
 
   // Ensure exactly 3 thumbnails for the luxury editorial layout
-  const rawGallery = product.galleryImages && product.galleryImages.length > 0
-    ? product.galleryImages
-    : [product.image];
-  const gallery = rawGallery.length >= 3
-    ? rawGallery.slice(0, 3)
-    : [rawGallery[0], rawGallery[1] || rawGallery[0], rawGallery[2] || rawGallery[0]];
+  const rawGallery =
+    product.galleryImages && product.galleryImages.length > 0
+      ? product.galleryImages
+      : [product.image];
+  const gallery =
+    rawGallery.length >= 3
+      ? rawGallery.slice(0, 3)
+      : [rawGallery[0], rawGallery[1] || rawGallery[0], rawGallery[2] || rawGallery[0]];
   const activeImage = gallery[activeImageIndex] || product.image;
 
-  const formatDatePill = (dateStr: string) => {
-    if (!dateStr) return "--/--/----";
-    const parts = dateStr.split("-");
-    if (parts.length !== 3) return dateStr;
-    const [y, m, d] = parts;
-    return `${m}/${d}/${y}`;
-  };
+  const formatDatePill = (dateStr: string) => formatReadableDateIndo(dateStr);
 
   const getEndDateStr = (startStr: string, days: number = 3) => {
     if (!startStr) return "--/--/----";
@@ -157,8 +172,7 @@ export default function QuickViewModal({
       />
 
       <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
-        <div className="relative bg-ivory rounded-[32px] max-w-4xl w-full shadow-2xl border border-border overflow-hidden z-10 my-6 transition-all">
-          
+        <div className="relative bg-ivory rounded-4xl max-w-4xl w-full shadow-2xl border border-border overflow-hidden z-10 my-6 transition-all">
           {/* Close Button */}
           <button
             type="button"
@@ -171,13 +185,11 @@ export default function QuickViewModal({
 
           {/* Asymmetric 2-Column Haute Couture Reference Layout */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 p-6 sm:p-8">
-            
             {/* LEFT COLUMN: Main Showcase & 3 Thumbnails (6 cols) */}
             <div className="md:col-span-6 flex flex-col items-center">
               <div className="w-full">
-                
                 {/* Main Card */}
-                <div className="relative aspect-[3/3.8] w-full rounded-[24px] sm:rounded-[28px] overflow-hidden bg-[#EDE6E2] shadow-[0_10px_30px_rgba(61,20,53,0.06)] border border-border group">
+                <div className="relative aspect-[3/3.8] w-full rounded-3xl sm:rounded-[28px] overflow-hidden bg-[#EDE6E2] shadow-[0_10px_30px_rgba(61,20,53,0.06)] border border-border group">
                   <Image
                     src={activeImage}
                     alt={product.name}
@@ -219,7 +231,7 @@ export default function QuickViewModal({
                       key={idx}
                       type="button"
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`relative aspect-square w-full rounded-[16px] sm:rounded-[18px] overflow-hidden border-2 transition cursor-pointer bg-[#EDE6E2] shadow-2xs ${
+                      className={`relative aspect-square w-full rounded-2xl sm:rounded-[18px] overflow-hidden border-2 transition cursor-pointer bg-[#EDE6E2] shadow-2xs ${
                         activeImageIndex === idx
                           ? "border-[#501D44] scale-[1.02] shadow-xs"
                           : "border-transparent opacity-70 hover:opacity-100"
@@ -235,13 +247,11 @@ export default function QuickViewModal({
                     </button>
                   ))}
                 </div>
-
               </div>
             </div>
 
             {/* RIGHT COLUMN: Product Details & Booking Gate (6 cols) */}
             <div className="md:col-span-6 flex flex-col justify-between pt-1">
-              
               <div>
                 {/* Category Pill */}
                 <div>
@@ -266,7 +276,7 @@ export default function QuickViewModal({
                 {/* Size Selector */}
                 <div>
                   <span className="text-[11px] font-bold text-[#292526] mb-2 block tracking-wide">
-                    Pilih Ukuran
+                    Ukuran
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {product.sizes.map((sz) => {
@@ -293,14 +303,14 @@ export default function QuickViewModal({
                 <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#F5EDEB] border border-[#E8DCD9] shadow-2xs space-y-2.5 my-4">
                   <div className="flex items-center gap-2 text-[11px] font-bold text-[#501D44]">
                     <Calendar className="w-3.5 h-3.5 text-[#501D44]" />
-                    <span>Tanggal Sewa</span>
+                    <span>Jadwal Pakai</span>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     {/* Mulai */}
                     <div className="flex-1">
                       <span className="text-[10px] text-[#766F70] mb-0.5 font-medium block">
-                        Mulai Sewa
+                        Mulai
                       </span>
                       <label className="relative flex items-center justify-between bg-white rounded-full border border-[#DDD3CC] px-3.5 py-2 shadow-2xs cursor-pointer focus-within:border-[#501D44]">
                         <span className="text-xs font-semibold text-[#292526]">
@@ -349,9 +359,11 @@ export default function QuickViewModal({
 
                   {/* Availability feedback */}
                   {availStatus && (
-                    <p className={`text-[10px] font-medium flex items-center gap-1 ${
-                      availStatus.available ? "text-emerald-800" : "text-amber-800"
-                    }`}>
+                    <p
+                      className={`text-[10px] font-medium flex items-center gap-1 ${
+                        availStatus.available ? "text-emerald-800" : "text-amber-800"
+                      }`}
+                    >
                       {availStatus.available ? (
                         <>
                           <Check className="w-3 h-3 text-emerald-600" />
@@ -366,12 +378,46 @@ export default function QuickViewModal({
                     </p>
                   )}
                 </div>
+              </div>
 
+              {/* Jumlah Sewa & Ringkasan Harga */}
+              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-[#E8DCD9] mb-4">
+                <div>
+                  <span className="text-[11px] font-bold text-[#292526] block">Jumlah Busana</span>
+                  <span className="text-[10px] text-[#766F70]">
+                    Subtotal:{" "}
+                    <strong className="text-[#501D44]">
+                      {formatRupiah(product.price * quantity)}
+                    </strong>
+                    {product.deposit ? ` + Dep. ${formatRupiah(product.deposit * quantity)}` : ""}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 bg-[#F5EDEB] rounded-full p-1 border border-[#DDD3CC]">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Kurangi jumlah"
+                    className="w-7 h-7 rounded-full bg-white text-[#501D44] hover:bg-[#501D44] hover:text-white flex items-center justify-center transition cursor-pointer shadow-2xs"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="w-7 text-center text-xs font-bold text-[#292526]">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                    aria-label="Tambah jumlah"
+                    className="w-7 h-7 rounded-full bg-white text-[#501D44] hover:bg-[#501D44] hover:text-white flex items-center justify-center transition cursor-pointer shadow-2xs"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               {/* Action Buttons Row */}
-              <div className="pt-2">
-                <div className="flex items-center gap-3">
+              <div className="pt-1 space-y-2.5">
+                <div className="flex items-center gap-2.5">
                   {/* Circular Wishlist Button */}
                   <button
                     type="button"
@@ -384,53 +430,86 @@ export default function QuickViewModal({
                     <Heart className="w-4 h-4" fill={isWishlisted ? "currentColor" : "none"} />
                   </button>
 
-                  {/* Sewa Sekarang CTA Button */}
+                  {/* Sewa Langsung CTA Button */}
                   <button
                     type="button"
                     onClick={() => {
                       if (onDirectCheckout) {
-                        onDirectCheckout(product, selectedSize, rentalDate, returnDate, durationDays);
+                        onDirectCheckout(
+                          product,
+                          selectedSize,
+                          rentalDate,
+                          returnDate,
+                          durationDays,
+                          quantity
+                        );
                       } else {
-                        onAddToCart(product, selectedSize, rentalDate, returnDate, durationDays);
+                        onAddToCart(
+                          product,
+                          selectedSize,
+                          rentalDate,
+                          returnDate,
+                          durationDays,
+                          quantity
+                        );
                       }
                     }}
                     disabled={availStatus?.available === false || isCheckingAvail}
-                    className="flex-1 py-3.5 px-6 rounded-full bg-[#501D44] hover:bg-royal-plum text-white text-xs sm:text-sm font-semibold shadow-md flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg cursor-pointer disabled:opacity-40"
+                    className="flex-1 py-3.5 px-5 rounded-full bg-[#501D44] hover:bg-royal-plum text-white text-xs sm:text-sm font-semibold shadow-md flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg cursor-pointer disabled:opacity-40"
                   >
                     <ShoppingBag className="w-4 h-4 text-[#FFFCF7]" />
-                    <span>Sewa Sekarang</span>
+                    <span>Pesan Langsung</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                {/* Link to Full Product Page & Add to Cart */}
-                <div className="flex items-center justify-between pt-3 text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onAddToCart(product, selectedSize, rentalDate, returnDate, durationDays);
-                      onClose();
-                    }}
-                    className="text-[#501D44] font-semibold hover:underline cursor-pointer"
+                {/* Big Prominent Add to Cart Button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAddToCart(
+                      product,
+                      selectedSize,
+                      rentalDate,
+                      returnDate,
+                      durationDays,
+                      quantity
+                    );
+                    onClose();
+                  }}
+                  disabled={availStatus?.available === false || isCheckingAvail}
+                  className="w-full py-3 px-5 rounded-full border-2 border-[#501D44] bg-white hover:bg-[#F5EDEB] text-[#501D44] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-40"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah ke Keranjang ({quantity})</span>
+                </button>
+
+                {/* Link to Full Product Page & WhatsApp Help */}
+                <div className="flex items-center justify-between pt-1.5 text-[11px]">
+                  <a
+                    href={`https://wa.me/6281141014877?text=${encodeURIComponent(
+                      `Halo Admin Araya, saya mau tanya ukuran/ketersediaan busana ${product.name} (${selectedSize}).`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-emerald-700 font-semibold hover:underline"
                   >
-                    + Masukkan ke Tas Sewa
-                  </button>
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Tanya Admin</span>
+                  </a>
 
                   <Link
                     href={`/products/${product.slug || product.id}`}
                     onClick={onClose}
-                    className="text-stone-500 hover:text-[#501D44] font-medium hover:underline flex items-center gap-1"
+                    className="text-stone-600 hover:text-[#501D44] font-semibold hover:underline flex items-center gap-1"
                   >
-                    <span>Detail Lengkap</span>
+                    <span>Lihat Detail</span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
               </div>
-
             </div>
-
           </div>
-
         </div>
       </div>
     </div>

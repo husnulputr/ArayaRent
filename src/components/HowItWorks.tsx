@@ -10,31 +10,27 @@ export default function HowItWorks() {
     {
       number: "01",
       icon: Search,
-      title: "Pilih Koleksi",
-      description: "Temukan busana yang sesuai dengan kebutuhan Anda.",
-      detail: "Jelajahi katalog Baju Bodo, Jas Tutup, atau Gaun Pesta dengan ukuran dan warna yang Anda inginkan.",
+      title: "Pilih Busana",
+      description: "Temukan Baju Bodo, Jas Tutup, atau Gaun Pesta pilihan Anda.",
     },
     {
       number: "02",
       icon: Calendar,
-      title: "Pilih Tanggal",
-      description: "Tentukan tanggal penggunaan dan cek ketersediaan.",
-      detail: "Cek jadwal secara instan untuk memastikan busana siap pada hari istimewa Anda.",
+      title: "Atur Jadwal",
+      description: "Tentukan ukuran, jumlah, dan tanggal pakai yang diinginkan.",
     },
     {
       number: "03",
       icon: ClipboardCheck,
-      title: "Lengkapi Data",
-      description: "Isi informasi penyewa dan detail pengambilan/pengiriman.",
-      detail: "Pilih opsi ambil langsung di Galeri Butik Araya Makassar (Jl. Swadaya, Panakkukang) atau dikirim via kurir.",
+      title: "Isi Data & Transfer",
+      description: "Lengkapi data pemesan dan transfer ke rekening Bank Jago.",
       mapsLink: true,
     },
     {
       number: "04",
       icon: CreditCard,
-      title: "Bayar & Selesai",
-      description: "Lakukan pembayaran dan dapatkan konfirmasi pesanan.",
-      detail: "Transaksi aman dengan konfirmasi otomatis. Busana tiba dalam kondisi higienis dan siap pakai.",
+      title: "Kirim Bukti ke WA",
+      description: "Kirim bukti transfer ke WhatsApp Admin dan busana siap disiapkan.",
     },
   ];
 
@@ -53,16 +49,16 @@ export default function HowItWorks() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
           <p className="text-xs uppercase tracking-[0.28em] text-gold font-semibold mb-2">
-            PANDUAN PRAKTIS
+            CARA PESAN
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl text-[#292526] font-normal">
-            Cara Sewa
+            4 Langkah Mudah
           </h2>
           <div className="w-16 h-0.5 bg-[#5A294F] mx-auto my-3" />
-          <p className="text-sm sm:text-base text-[#766F70] font-light">
-            Sewa busana favorit Anda dengan mudah dan terpercaya.
+          <p className="text-sm text-[#766F70] font-light">
+            Pesan busana pilihan Anda dengan proses cepat dan jelas.
           </p>
         </div>
 
@@ -105,33 +101,28 @@ export default function HowItWorks() {
                       {step.title}
                     </h3>
 
-                    {/* Primary Step Description */}
-                    <p className="text-sm font-medium text-[#5A294F] mb-3">
-                      &ldquo;{step.description}&rdquo;
-                    </p>
-
-                    {/* Detail explanation */}
-                    <p className="text-xs text-[#766F70] font-light leading-relaxed">
-                      {step.detail}
+                    {/* Step Description */}
+                    <p className="text-xs sm:text-sm text-[#766F70] leading-relaxed">
+                      {step.description}
                     </p>
 
                     {"mapsLink" in step && step.mapsLink && (
-                      <div className="pt-2">
+                      <div className="pt-3">
                         <a
                           href={ARAYA_GOOGLE_MAPS_URL}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A294F] hover:text-royal-plum hover:underline"
                         >
-                          <span>📍 Petunjuk Google Maps Butik &rarr;</span>
+                          <span>Lokasi Galeri Makassar &rarr;</span>
                         </a>
                       </div>
                     )}
                   </div>
 
                   {/* Bottom Accent */}
-                  <div className="mt-6 pt-4 border-t border-[#F7F5F0] flex items-center justify-between text-[11px] text-gold font-medium">
-                    <span>Langkah {index + 1} dari 4</span>
+                  <div className="mt-6 pt-3.5 border-t border-[#F7F5F0] flex items-center justify-between text-[11px] text-gold font-medium">
+                    <span>Langkah {index + 1}</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-gold" />
                   </div>
                 </div>
@@ -147,7 +138,7 @@ export default function HowItWorks() {
             href="#katalog"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#5A294F] hover:bg-[#3E1D36] text-[#FFFCF7] text-sm font-semibold tracking-wide transition-all shadow-md hover:shadow-lg cursor-pointer"
           >
-            <span>Mulai Pilih Busana Sekarang</span>
+            <span>Pilih Busana Sekarang</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

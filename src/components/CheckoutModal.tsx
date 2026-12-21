@@ -33,6 +33,7 @@ import {
   broadcastStoreUpdate,
 } from "@/lib/data-layer/store";
 import { formatRupiah, ARAYA_GOOGLE_MAPS_URL, addDaysToDate } from "@/lib/utils/formatters";
+import { formatReadableDateIndo } from "@/lib/utils/cart-storage";
 import { Booking, Payment } from "@/types";
 import PrintableInvoiceModal from "./PrintableInvoiceModal";
 
@@ -88,6 +89,8 @@ export default function CheckoutModal({
   const [adminWhatsApp, setAdminWhatsApp] = useState("6281141014877");
   const [copiedRekening, setCopiedRekening] = useState(false);
   const [copiedAmount, setCopiedAmount] = useState(false);
+  const [waProofSent, setWaProofSent] = useState(false);
+  const [showSummaryItems, setShowSummaryItems] = useState(false);
 
   // 15-minute countdown for payment
   const [timeLeft, setTimeLeft] = useState(900); // 15:00
@@ -117,24 +120,75 @@ export default function CheckoutModal({
     return () => clearInterval(interval);
   }, [step]);
 
-  // Reset step if closed and re-opened
+  // Reset step & WA proof flag if closed and re-opened
   useEffect(() => {
     if (isOpen && step === "success") {
       setStep("form");
+      setWaProofSent(false);
+      setProofFile(null);
+      setProofSuccess(false);
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
+  const totalPcs = items.reduce((acc, item) => acc + (item.quantity || 1), 0);
   const subtotal = items.reduce((acc, item) => acc + item.product.price * (item.quantity || 1), 0);
   const totalDeposit = items.reduce((acc, item) => acc + item.product.deposit * (item.quantity || 1), 0);
   const deliveryFee = formData.deliveryMethod === "delivery" ? 25000 : 0;
   const grandTotal = subtotal + totalDeposit + deliveryFee;
 
-  const downPaymentAmount = paymentType === "dp"
-    ? Math.round(subtotal * 0.5) + totalDeposit + deliveryFee
-    : grandTotal;
+  const fullTransferAmount = grandTotal;
+  const dpTransferAmount = Math.round(subtotal * 0.5) + totalDeposit + deliveryFee;
+  const downPaymentAmount = paymentType === "dp" ? dpTransferAmount : fullTransferAmount;
   const remainingBalance = grandTotal - downPaymentAmount;
+
+  const buildTransferProofWaUrl = () => {
+    if (!createdBooking) return `https://wa.me/${adminWhatsApp}`;
+    const itemLines =
+      items.length > 0
+        ? items
+            .map(
+              (i) =>
+                `• ${i.quantity || 1}x ${i.product.name} (Size ${i.size}) | ${formatReadableDateIndo(
+                  i.startDate
+                )} - ${formatReadableDateIndo(i.endDate || addDaysToDate(i.startDate, i.durationDays || 3))}`
+            )
+            .join("\n")
+        : createdBooking.items
+            ?.map((it) => `• ${it.productName} (Size ${it.size})`)
+            .join("\n") || "• Busana Araya";
+
+    const transferNominal = createdBooking.downPaymentAmount || downPaymentAmount;
+    const schemeLabel = paymentType === "dp" ? "DP 50%" : "Lunas 100%";
+    const deliveryLabel =
+      formData.deliveryMethod === "delivery"
+        ? `Kirim Kurir Makassar (${formData.address})`
+        : "Ambil di Galeri (Jl. Swadaya, Masale)";
+
+    const msg = `Halo Admin Araya Official Makassar, berikut bukti transfer pesanan sewa busana saya:
+
+*No. Booking:* ${createdBooking.bookingNumber}
+*Nama Penyewa:* ${createdBooking.customerName}
+*No. WhatsApp:* ${createdBooking.customerPhone}
+
+*Daftar Busana:*
+${itemLines}
+
+*Pengambilan:* ${deliveryLabel}
+*Skema Pembayaran:* ${schemeLabel}
+*Total Transfer (${OFFICIAL_BANK_ACCOUNT.bankName} ${OFFICIAL_BANK_ACCOUNT.accountNumber}):* ${formatRupiah(
+      transferNominal
+    )}${
+      remainingBalance > 0
+        ? `\n*Sisa Pelunasan saat Ambil:* ${formatRupiah(remainingBalance)}`
+        : ""
+    }
+
+_(Saya lampirkan foto/screenshot bukti transfer di bawah pesan ini. Mohon konfirmasi ya Kak!)_`;
+
+    return `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(msg)}`;
+  };
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -192,6 +246,7 @@ export default function CheckoutModal({
             productId: i.product.id,
             productName: i.product.name,
             size: i.size,
+            quantity: i.quantity || 1,
             startDate: i.startDate,
             endDate: i.endDate || addDaysToDate(i.startDate, i.durationDays || 3),
             durationDays: i.durationDays || i.product.rentalDurationDays || 3,
@@ -319,19 +374,86 @@ export default function CheckoutModal({
             <X className="w-4 h-4" />
           </button>
 
+          {/* 3-Step Visual Progress Stepper */}
+          <div className="px-6 pt-5 pb-3.5 bg-[#FAF4F0] border-b border-[#E8E2DA] pr-14">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+              {[
+                { key: "form", num: 1, label: "1. Isi Data" },
+                { key: "payment", num: 2, label: "2. Transfer & Kirim Bukti" },
+                { key: "success", num: 3, label: "3. Selesai" },
+              ].map((s, idx) => {
+                const stepOrder = step === "form" ? 1 : step === "payment" ? 2 : 3;
+                const isActive = stepOrder === s.num;
+                const isDone = stepOrder > s.num;
+                return (
+                  <React.Fragment key={s.key}>
+                    <div
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition ${
+                        isActive
+                          ? "bg-[#5A294F] text-white shadow-2xs"
+                          : isDone
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "text-[#766F70]"
+                      }`}
+                    >
+                      {isDone && <Check className="w-3 h-3" />}
+                      <span className="truncate">{s.label}</span>
+                    </div>
+                    {idx < 2 && <div className="h-px flex-1 bg-[#DED8D2] hidden sm:block" />}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+
           {/* ========================================================================= */}
-          {/* STEP 1: FORMULIR SEWA BERSIH & RAPI */}
+          {/* STEP 1: FORMULIR SEWA BERSIH & MUDAH DIPAHAMI */}
           {/* ========================================================================= */}
           {step === "form" && (
             <div className="p-6 sm:p-7 relative z-10">
-              <div className="mb-5">
+              <div className="mb-4">
                 <h2 className="font-serif text-2xl font-bold text-[#292526]">
-                  Pemesanan Sewa Busana
+                  Data Pemesanan
                 </h2>
                 <p className="text-xs text-[#766F70] mt-0.5">
-                  Lengkapi data pemesanan untuk konfirmasi busana pilihan Anda
+                  Lengkapi data singkat untuk reservasi busana Anda.
                 </p>
               </div>
+
+              {/* Quick Collapsible Summary of Selected Items */}
+              {items.length > 0 && (
+                <div className="mb-4 p-3 rounded-2xl bg-[#F7F5F0] border border-[#DED8D2] text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setShowSummaryItems(!showSummaryItems)}
+                    className="w-full flex items-center justify-between font-semibold text-[#292526] cursor-pointer"
+                  >
+                    <span>
+                      Busana Dipilih: <strong className="text-[#5A294F]">{totalPcs} pcs</strong> (
+                      {items[0].product.name}
+                      {items.length > 1 ? ` +${items.length - 1} lainnya` : ""})
+                    </span>
+                    <span className="text-[11px] text-[#5A294F] underline">
+                      {showSummaryItems ? "Tutup" : "Lihat Detail"}
+                    </span>
+                  </button>
+                  {showSummaryItems && (
+                    <div className="mt-2.5 pt-2.5 border-t border-[#DED8D2] space-y-1.5">
+                      {items.map((item) => (
+                        <div key={item.id} className="flex justify-between gap-2 text-[11px] text-[#52494E]">
+                          <span>
+                            <strong>{item.quantity || 1}x</strong> {item.product.name} (Size {item.size}) •{" "}
+                            {formatReadableDateIndo(item.startDate)}
+                          </span>
+                          <span className="font-semibold text-[#292526] shrink-0">
+                            {formatRupiah(item.product.price * (item.quantity || 1))}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {errorMessage && (
                 <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
@@ -341,10 +463,10 @@ export default function CheckoutModal({
               )}
 
               <form onSubmit={handleProceedToPayment} className="space-y-4">
-                {/* Data Penyewa */}
+                {/* Data Pemesan */}
                 <div className="space-y-2.5">
                   <span className="text-[11px] font-bold text-[#5A294F] uppercase tracking-wider block">
-                    Data Penyewa
+                    Data Pemesan
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
@@ -362,7 +484,7 @@ export default function CheckoutModal({
                     </div>
                     <div>
                       <label className="block text-[11px] text-[#766F70] mb-1 font-medium">
-                        Nomor WhatsApp *
+                        No. WhatsApp *
                       </label>
                       <input
                         type="tel"
@@ -377,7 +499,7 @@ export default function CheckoutModal({
 
                   <div>
                     <label className="block text-[11px] text-[#766F70] mb-1 font-medium">
-                      Email (Opsional)
+                      Email <span className="font-normal text-stone-400">(opsional)</span>
                     </label>
                     <input
                       type="email"
@@ -389,10 +511,10 @@ export default function CheckoutModal({
                   </div>
                 </div>
 
-                {/* Metode Pengambilan */}
+                {/* Pengambilan */}
                 <div className="space-y-2 pt-1">
                   <span className="text-[11px] font-bold text-[#5A294F] uppercase tracking-wider block">
-                    Metode Pengambilan
+                    Pengambilan Busana
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -408,7 +530,7 @@ export default function CheckoutModal({
                         <span>Ambil di Butik</span>
                         {formData.deliveryMethod === "pickup" && <Check className="w-3.5 h-3.5" />}
                       </div>
-                      <p className="text-[10px] text-[#766F70] mt-0.5">Gratis • Jl. Swadaya, Masale, Panakkukang</p>
+                      <p className="text-[10px] text-[#766F70] mt-0.5">Gratis • Panakkukang</p>
                     </button>
 
                     <button
@@ -424,7 +546,7 @@ export default function CheckoutModal({
                         <span>Kirim Kurir</span>
                         {formData.deliveryMethod === "delivery" && <Check className="w-3.5 h-3.5" />}
                       </div>
-                      <p className="text-[10px] text-[#766F70] mt-0.5">+Rp25.000 • Area Makassar</p>
+                      <p className="text-[10px] text-[#766F70] mt-0.5">+Rp25.000 • Makassar</p>
                     </button>
                   </div>
 
@@ -466,72 +588,65 @@ export default function CheckoutModal({
                 {/* Skema & Pilihan Pembayaran */}
                 <div className="space-y-2 pt-1">
                   <span className="text-[11px] font-bold text-[#5A294F] uppercase tracking-wider block">
-                    Skema Pembayaran
+                    Pilih Cara Bayar
                   </span>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <button
                       type="button"
                       onClick={() => setPaymentType("full")}
-                      className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${
                         paymentType === "full"
-                          ? "bg-[#5A294F]/10 border-[#5A294F] text-[#5A294F] font-bold"
+                          ? "bg-[#5A294F]/10 border-[#5A294F] text-[#5A294F]"
                           : "bg-white border-[#DED8D2] text-[#292526] hover:bg-stone-50"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span>Lunas Penuh (100%)</span>
+                      <div className="flex items-center justify-between font-bold">
+                        <span>Bayar Lunas (100%)</span>
                         {paymentType === "full" && <Check className="w-3.5 h-3.5" />}
                       </div>
+                      <p className="text-[11px] font-semibold mt-0.5">
+                        {formatRupiah(fullTransferAmount)}
+                      </p>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setPaymentType("dp")}
-                      className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${
                         paymentType === "dp"
-                          ? "bg-[#5A294F]/10 border-[#5A294F] text-[#5A294F] font-bold"
+                          ? "bg-[#5A294F]/10 border-[#5A294F] text-[#5A294F]"
                           : "bg-white border-[#DED8D2] text-[#292526] hover:bg-stone-50"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span>Uang Muka / DP (50%)</span>
+                      <div className="flex items-center justify-between font-bold">
+                        <span>DP 50% Dulu</span>
                         {paymentType === "dp" && <Check className="w-3.5 h-3.5" />}
                       </div>
+                      <p className="text-[11px] font-semibold mt-0.5">
+                        {formatRupiah(dpTransferAmount)} sekarang
+                      </p>
                     </button>
                   </div>
 
-                  <span className="text-[11px] font-bold text-[#5A294F] uppercase tracking-wider block pt-1">
-                    Metode Pembayaran
-                  </span>
-                  <div className="p-3.5 rounded-2xl bg-white border-2 border-[#5A294F] shadow-xs flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#5A294F]/10 flex items-center justify-center text-[#5A294F] shrink-0">
-                        <Building2 className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-[#292526]">Transfer Bank Jago</span>
-                          <span className="text-[9px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
-                            Rekening Resmi
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#766F70] mt-0.5 font-mono">
-                          501921981642 • a/n Andi Rabiatul
-                        </p>
-                      </div>
+                  <div className="px-3.5 py-2.5 rounded-xl bg-white border border-[#DED8D2] flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-[#292526]">
+                      <Building2 className="w-4 h-4 text-[#5A294F] shrink-0" />
+                      <span>
+                        Transfer ke <strong>Bank Jago</strong> a/n Andi Rabiatul
+                      </span>
                     </div>
-                    <CheckCircle2 className="w-5 h-5 text-[#5A294F] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   </div>
                 </div>
 
-                {/* Catatan Tambahan (Opsional) */}
+                {/* Catatan Tambahan */}
                 <div>
                   <label className="block text-[11px] text-[#766F70] mb-1 font-medium">
-                    Catatan Fitting / Acara (Opsional)
+                    Catatan <span className="font-normal text-stone-400">(opsional)</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="Contoh: Request fitting cadangan size L"
+                    placeholder="Contoh: Request ukuran atau jam ambil"
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     className="w-full bg-white border border-[#DED8D2] rounded-xl px-3 py-2 text-xs text-[#292526] placeholder:text-stone-400 focus:border-[#5A294F] focus:outline-none"
@@ -541,11 +656,11 @@ export default function CheckoutModal({
                 {/* Ringkasan Biaya Bersih */}
                 <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#DED8D2] space-y-1.5 text-xs">
                   <div className="flex justify-between text-[#766F70]">
-                    <span>Sewa ({items.length} busana)</span>
+                    <span>Harga Sewa ({totalPcs} busana)</span>
                     <span className="font-medium text-[#292526]">{formatRupiah(subtotal)}</span>
                   </div>
                   <div className="flex justify-between text-[#766F70]">
-                    <span>Deposit Jaminan (Refundable)</span>
+                    <span>Deposit Jaminan (kembali penuh)</span>
                     <span className="font-medium text-[#292526]">{formatRupiah(totalDeposit)}</span>
                   </div>
                   {formData.deliveryMethod === "delivery" && (
@@ -639,48 +754,41 @@ export default function CheckoutModal({
               )}
 
               {/* METODE PEMBAYARAN TUNGGAL: TRANSFER BANK JAGO */}
-              <div className="bg-white rounded-2xl p-5 border border-[#DED8D2] shadow-xs space-y-4 mb-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#DED8D2]/60">
+              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#DED8D2] shadow-xs space-y-3.5 mb-4">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#DED8D2]/60">
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-[#5A294F]" />
-                    <span className="font-bold text-xs text-[#292526]">Rekening Resmi Pembayaran Butik</span>
+                    <span className="font-bold text-xs text-[#292526]">1. Transfer ke Bank Jago</span>
                   </div>
-                  <span className="text-[11px] font-bold text-[#5A294F] bg-[#5A294F]/10 px-2.5 py-0.5 rounded-full border border-[#5A294F]/20">
-                    Bank Jago
+                  <span className="text-[11px] font-bold text-[#5A294F] bg-[#5A294F]/10 px-2.5 py-0.5 rounded-full">
+                    a/n {OFFICIAL_BANK_ACCOUNT.accountHolder}
                   </span>
                 </div>
 
                 {/* Box No Rekening + Copy Button */}
-                <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2DA] space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-[#766F70]">
-                    <span>Nomor Rekening Tujuan:</span>
-                    <span className="font-semibold text-[#5A294F]">Bank Jago (Kode: 542)</span>
-                  </div>
-
-                  <div className="flex items-center justify-between bg-white p-3 rounded-xl border border-[#DED8D2] shadow-2xs">
-                    <span className="font-mono text-lg sm:text-xl font-bold text-[#292526] tracking-wider">
-                      {OFFICIAL_BANK_ACCOUNT.accountNumber}
-                    </span>
+                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E8E2DA] space-y-2">
+                  <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#DED8D2] shadow-2xs">
+                    <div>
+                      <span className="text-[10px] text-[#766F70] block">No. Rekening Bank Jago</span>
+                      <span className="font-mono text-base sm:text-lg font-bold text-[#292526] tracking-wider">
+                        {OFFICIAL_BANK_ACCOUNT.accountNumber}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={handleCopyRekening}
                       className="px-3 py-1.5 rounded-lg bg-[#5A294F] hover:bg-[#3E1D36] text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs"
                     >
                       {copiedRekening ? <Check className="w-3.5 h-3.5 text-gold" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedRekening ? "Tersalin!" : "Salin No. Rek"}</span>
+                      <span>{copiedRekening ? "Tersalin" : "Salin"}</span>
                     </button>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs pt-0.5">
-                    <span className="text-[#766F70]">Atas Nama Penerima:</span>
-                    <strong className="text-[#292526] font-bold">{OFFICIAL_BANK_ACCOUNT.accountHolder}</strong>
                   </div>
                 </div>
 
                 {/* Box Jumlah Transfer Tepat + Copy Button */}
-                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between text-xs">
+                <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[11px] text-amber-900 block font-medium">Jumlah Transfer Tepat:</span>
+                    <span className="text-[10px] text-amber-900 block font-medium">Nominal Transfer</span>
                     <span className="font-sans font-bold text-amber-950 text-base">
                       {formatRupiah(createdBooking?.downPaymentAmount || grandTotal)}
                     </span>
@@ -691,77 +799,103 @@ export default function CheckoutModal({
                     className="px-3 py-1.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-900 font-semibold text-xs transition cursor-pointer flex items-center gap-1"
                   >
                     {copiedAmount ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedAmount ? "Tersalin!" : "Salin Jumlah"}</span>
+                    <span>{copiedAmount ? "Tersalin" : "Salin Nominal"}</span>
                   </button>
                 </div>
               </div>
 
-              {/* UPLOAD STRUK (RINGKAS) */}
-              <div className="p-3 bg-white rounded-xl border border-[#DED8D2] space-y-2 mb-4 text-xs">
-                <span className="font-semibold text-[#292526] text-[11px] block">
-                  Unggah Bukti Transfer (Opsional)
-                </span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="file"
-                    accept="image/*,.pdf"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                        setProofFile(e.target.files[0]);
-                      }
-                    }}
-                    className="text-[11px] text-stone-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-stone-100 hover:file:bg-stone-200 cursor-pointer"
-                  />
-                  {proofFile && (
-                    <button
-                      type="button"
-                      onClick={handleUploadProof}
-                      disabled={isUploadingProof}
-                      className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold hover:bg-emerald-800 shrink-0"
-                    >
-                      {isUploadingProof ? "Mengirim..." : "Kirim Bukti"}
-                    </button>
-                  )}
+              {/* RINGKASAN BUKTI TRANSFER: LANGKAH 1 TRANSFER & LANGKAH 2 KIRIM KE CHAT WA */}
+              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3 mb-4">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <MessageCircle className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-emerald-950">
+                      Kirim Bukti Transfer ke WhatsApp
+                    </p>
+                    <p className="text-[11px] text-emerald-800 leading-relaxed">
+                      Klik tombol hijau untuk membuka chat WhatsApp, lalu kirim foto bukti transfer Anda.
+                    </p>
+                  </div>
                 </div>
-                {proofSuccess && <p className="text-[10px] text-emerald-700">✓ Bukti terkirim ke kasir</p>}
-                {proofError && <p className="text-[10px] text-red-600">{proofError}</p>}
-              </div>
-
-              {/* TOMBOL KONFIRMASI PEMBAYARAN */}
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={handleExecutePayment}
-                  disabled={isVerifyingPayment}
-                  className="w-full py-3 px-6 rounded-xl bg-[#5A294F] hover:bg-[#3E1D36] text-[#FFFCF7] text-xs sm:text-sm font-semibold transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  {isVerifyingPayment ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-gold" />
-                      <span>Memverifikasi Pembayaran...</span>
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-gold" />
-                      <span>Konfirmasi Pembayaran Selesai (Sudah Transfer)</span>
-                    </>
-                  )}
-                </button>
 
                 {createdBooking && (
                   <a
-                    href={`https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(
-                      `Halo Araya Makassar, saya telah melakukan transfer sewa busana ke Bank Jago (501921981642 a/n Andi Rabiatul):\n• No. Booking: ${createdBooking.bookingNumber}\n• Nama: ${createdBooking.customerName}\n• Jumlah: ${formatRupiah(createdBooking.downPaymentAmount || createdBooking.totalAmount)}\nMohon verifikasi pembayaran saya. Terima kasih!`
-                    )}`}
+                    href={buildTransferProofWaUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-2.5 px-3 rounded-xl border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                    onClick={() => setWaProofSent(true)}
+                    className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
                   >
-                    <MessageCircle className="w-4 h-4 text-emerald-600" />
-                    <span>Kirim Bukti Transfer ke WhatsApp Admin</span>
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Kirim Bukti ke WhatsApp</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                   </a>
                 )}
+
+                {waProofSent && (
+                  <p className="text-[11px] text-emerald-800 font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Chat WhatsApp terbuka. Setelah kirim foto bukti, klik tombol di bawah.</span>
+                  </p>
+                )}
+
+                {/* Optional in-web receipt upload */}
+                <details className="pt-1 text-xs">
+                  <summary className="text-[11px] font-semibold text-emerald-900 cursor-pointer hover:underline">
+                    + Unggah bukti di sini (opsional)
+                  </summary>
+                  <div className="mt-2 p-2.5 bg-white rounded-xl border border-emerald-200 flex items-center gap-2">
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          setProofFile(e.target.files[0]);
+                        }
+                      }}
+                      className="text-[11px] text-stone-500 flex-1 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-stone-100 hover:file:bg-stone-200 cursor-pointer"
+                    />
+                    {proofFile && (
+                      <button
+                        type="button"
+                        onClick={handleUploadProof}
+                        disabled={isUploadingProof}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold hover:bg-emerald-800 shrink-0 cursor-pointer"
+                      >
+                        {isUploadingProof ? "Mengirim..." : "Unggah"}
+                      </button>
+                    )}
+                  </div>
+                  {proofSuccess && <p className="text-[10px] text-emerald-700 mt-1">✓ Bukti tersimpan di kasir</p>}
+                  {proofError && <p className="text-[10px] text-red-600 mt-1">{proofError}</p>}
+                </details>
               </div>
+
+              {/* TOMBOL KONFIRMASI AKHIR */}
+              <button
+                type="button"
+                onClick={handleExecutePayment}
+                disabled={isVerifyingPayment}
+                className={`w-full py-3.5 px-6 rounded-xl text-[#FFFCF7] text-xs sm:text-sm font-bold transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 ${
+                  waProofSent
+                    ? "bg-[#5A294F] hover:bg-[#3E1D36] ring-2 ring-gold/60"
+                    : "bg-[#5A294F] hover:bg-[#3E1D36]"
+                }`}
+              >
+                {isVerifyingPayment ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-gold" />
+                    <span>Menyimpan Pesanan...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-gold" />
+                    <span>Selesaikan Pesanan</span>
+                  </>
+                )}
+              </button>
             </div>
           )}
 
@@ -800,9 +934,17 @@ export default function CheckoutModal({
                   <span className="font-mono text-[#5A294F] font-semibold">501921981642 (Andi Rabiatul)</span>
                 </div>
                 <div className="flex justify-between border-t border-stone-100 pt-1.5 font-bold text-sm">
-                  <span>Total Terbayar:</span>
-                  <span className="text-[#5A294F] font-serif">{formatRupiah(grandTotal)}</span>
+                  <span>{paymentType === "dp" ? "Total DP Dibayar:" : "Total Dibayar:"}</span>
+                  <span className="text-[#5A294F] font-serif">
+                    {formatRupiah(createdBooking?.downPaymentAmount || downPaymentAmount)}
+                  </span>
                 </div>
+                {(createdBooking?.remainingBalance || remainingBalance) > 0 && (
+                  <div className="flex justify-between text-[11px] text-amber-800 font-semibold">
+                    <span>Sisa Pelunasan saat Ambil:</span>
+                    <span>{formatRupiah(createdBooking?.remainingBalance || remainingBalance)}</span>
+                  </div>
+                )}
               </div>
 
               {/* Lokasi Pengambilan Busana di Butik */}
@@ -831,6 +973,18 @@ export default function CheckoutModal({
 
               {/* Action Buttons */}
               <div className="flex flex-col gap-2 max-w-sm mx-auto">
+                {createdBooking && (
+                  <a
+                    href={buildTransferProofWaUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Kirim Bukti ke WhatsApp</span>
+                  </a>
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -846,32 +1000,23 @@ export default function CheckoutModal({
                   className="w-full py-2.5 px-4 rounded-xl bg-[#5A294F] hover:bg-[#3E1D36] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <FileText className="w-4 h-4 text-gold" />
-                  <span>Lacak Status Pesanan Ini</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowPrintInvoice(true)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gold/15 hover:bg-gold/25 text-[#5A294F] text-xs font-bold border border-gold/30 flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Receipt className="w-4 h-4 text-gold" />
-                  <span>Cetak Nota / Invoice (PDF)</span>
+                  <span>Lacak Pesanan</span>
                 </button>
 
                 <div className="flex gap-2">
-                  <a
-                    href="/admin/bookings"
-                    target="_blank"
-                    className="flex-1 py-2 px-3 rounded-xl bg-[#F7F5F0] hover:bg-stone-200 text-[#292526] text-xs font-semibold border border-[#DED8D2] flex items-center justify-center gap-1"
+                  <button
+                    type="button"
+                    onClick={() => setShowPrintInvoice(true)}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gold/15 hover:bg-gold/25 text-[#5A294F] text-xs font-bold border border-gold/30 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span>Cek di Admin</span>
-                    <ExternalLink className="w-3 h-3 text-gold" />
-                  </a>
+                    <Receipt className="w-3.5 h-3.5 text-gold" />
+                    <span>Cetak Nota</span>
+                  </button>
 
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-[#F7F5F0] text-[#766F70] text-xs font-medium border border-[#DED8D2] cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-[#F7F5F0] text-[#766F70] text-xs font-semibold border border-[#DED8D2] cursor-pointer"
                   >
                     Selesai
                   </button>

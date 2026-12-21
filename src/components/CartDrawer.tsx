@@ -2,9 +2,10 @@
 
 import React from "react";
 import Image from "next/image";
-import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Minus, Plus } from "lucide-react";
 import { Product } from "@/types";
 import { formatRupiah } from "@/lib/utils/formatters";
+import { formatReadableDateIndo } from "@/lib/utils/cart-storage";
 
 export interface CartItem {
   id: string;
@@ -21,6 +22,7 @@ interface CartDrawerProps {
   onClose: () => void;
   items: CartItem[];
   onRemoveItem: (id: string) => void;
+  onUpdateQuantity?: (id: string, nextQty: number) => void;
   onCheckout: () => void;
 }
 
@@ -29,10 +31,12 @@ export default function CartDrawer({
   onClose,
   items,
   onRemoveItem,
+  onUpdateQuantity,
   onCheckout,
 }: CartDrawerProps) {
   if (!isOpen) return null;
 
+  const totalPcs = items.reduce((acc, item) => acc + (item.quantity || 1), 0);
   const subtotal = items.reduce((acc, item) => acc + item.product.price * (item.quantity || 1), 0);
   const totalDeposit = items.reduce((acc, item) => acc + item.product.deposit * (item.quantity || 1), 0);
   const grandTotal = subtotal + totalDeposit;
@@ -56,9 +60,9 @@ export default function CartDrawer({
               </span>
               <div>
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-text-main">
-                  Tas Sewa
+                  Keranjang
                 </h2>
-                <p className="text-[11px] text-stone-500">{items.length} busana siap disewa</p>
+                <p className="text-[11px] text-stone-500">{totalPcs} busana dipilih</p>
               </div>
             </div>
 
@@ -117,23 +121,46 @@ export default function CartDrawer({
                       {item.product.name}
                     </h4>
 
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-stone-500">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-stone-500">
                       <span className="bg-ivory-warm px-2 py-0.5 rounded-md font-medium text-royal-plum">
                         Size: {item.size}
                       </span>
-                      <span className="bg-[#501D44] text-white px-2 py-0.5 rounded-md font-bold">
-                        {item.quantity || 1} pcs
-                      </span>
-                      <span>Mulai: {item.startDate}</span>
+                      <span>Mulai: {formatReadableDateIndo(item.startDate)}</span>
                     </div>
 
-                    <div className="mt-1.5 flex items-baseline gap-1.5">
-                      <span className="text-xs sm:text-sm font-bold text-royal-plum">
-                        {formatRupiah(item.product.price * (item.quantity || 1))}
-                      </span>
-                      <span className="text-[10px] text-stone-400">
-                        + Dep: {formatRupiah((item.product.deposit || 0) * (item.quantity || 1))}
-                      </span>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-xs sm:text-sm font-bold text-royal-plum">
+                          {formatRupiah(item.product.price * (item.quantity || 1))}
+                        </span>
+                        <span className="text-[10px] text-stone-400">
+                          + Dep: {formatRupiah((item.product.deposit || 0) * (item.quantity || 1))}
+                        </span>
+                      </div>
+
+                      {onUpdateQuantity && (
+                        <div className="flex items-center gap-1 bg-ivory-warm rounded-full px-1.5 py-0.5 border border-border">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(item.id, Math.max(1, (item.quantity || 1) - 1))}
+                            aria-label="Kurangi jumlah"
+                            className="w-5 h-5 rounded-full bg-white text-royal-plum hover:bg-royal-plum hover:text-white flex items-center justify-center transition cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="text-[11px] font-bold px-1.5 text-text-main">
+                            {item.quantity || 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(item.id, Math.min(20, (item.quantity || 1) + 1))}
+                            aria-label="Tambah jumlah"
+                            className="w-5 h-5 rounded-full bg-white text-royal-plum hover:bg-royal-plum hover:text-white flex items-center justify-center transition cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -156,15 +183,15 @@ export default function CartDrawer({
             <div className="p-5 sm:p-6 border-t border-border bg-ivory-warm space-y-3">
               <div className="space-y-1.5 text-xs text-[#52494E]">
                 <div className="flex justify-between">
-                  <span>Total Sewa Busana:</span>
+                  <span>Harga Sewa</span>
                   <span className="font-semibold text-text-main">{formatRupiah(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Deposit Jaminan (100% Refundable):</span>
+                  <span>Deposit Jaminan (kembali penuh)</span>
                   <span className="font-semibold text-text-main">{formatRupiah(totalDeposit)}</span>
                 </div>
                 <div className="pt-2 border-t border-[#DDD3CC] flex justify-between items-baseline text-sm font-bold text-text-main">
-                  <span>Total Sementara:</span>
+                  <span>Total</span>
                   <span className="font-serif text-lg font-bold text-royal-plum">
                     {formatRupiah(grandTotal)}
                   </span>
@@ -174,18 +201,27 @@ export default function CartDrawer({
               {/* Guarantees */}
               <div className="p-2.5 rounded-xl bg-white/70 border border-[#DDD3CC] flex items-center gap-2 text-[10.5px] text-[#52494E]">
                 <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Dry clean higienis &amp; fitting cadangan sudah termasuk.</span>
+                <span>Sudah termasuk laundry higienis &amp; perawatan.</span>
               </div>
 
               {/* Checkout CTA */}
-              <button
-                type="button"
-                onClick={onCheckout}
-                className="w-full py-3.5 px-6 rounded-xl bg-royal-plum hover:bg-royal-plum-deep text-white text-xs sm:text-sm font-semibold tracking-wide transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Lanjut ke Formulir Sewa</span>
-                <ArrowRight className="w-4 h-4 text-gold" />
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={onCheckout}
+                  className="w-full py-3.5 px-6 rounded-xl bg-royal-plum hover:bg-royal-plum-deep text-white text-xs sm:text-sm font-semibold tracking-wide transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Lanjut Pemesanan</span>
+                  <ArrowRight className="w-4 h-4 text-gold" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-2.5 px-4 rounded-xl border border-[#DDD3CC] bg-white hover:bg-ivory text-royal-plum text-xs font-semibold transition cursor-pointer"
+                >
+                  + Tambah Busana Lain
+                </button>
+              </div>
             </div>
           )}
 

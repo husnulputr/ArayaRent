@@ -1,13 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured } from "./config";
+import { getSupabaseServiceKey, getSupabaseUrl, isSupabaseConfigured } from "./config";
 
 export function getSupabaseServiceClient() {
   if (!isSupabaseConfigured()) {
     return null;
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = getSupabaseUrl()!;
+  const serviceKey = getSupabaseServiceKey();
 
   if (!serviceKey || serviceKey.includes("your-service-role-key-here")) {
     return null;

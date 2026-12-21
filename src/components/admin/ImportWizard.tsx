@@ -12,7 +12,12 @@ import {
   RefreshCw,
   FileText,
 } from "lucide-react";
-import { createProduct, updateProduct, getProducts } from "@/lib/data-layer/store";
+import {
+  getProducts,
+  getCategories,
+  createCategory,
+  importProductsBatch,
+} from "@/lib/data-layer/store";
 
 interface ImportWizardProps {
   isOpen: boolean;
@@ -55,13 +60,124 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
     updated: number;
     skipped: number;
     failed: number;
+    errors: string[];
   } | null>(null);
 
   if (!isOpen) return null;
 
+  const resetWizardAndClose = () => {
+    setCurrentStep(1);
+    setParsedRows([]);
+    setFileName("");
+    setValidationErrors([]);
+    setImportSummary(null);
+    onClose();
+  };
+
+  // Helper: Parse a single CSV line with RFC-4180 quote handling & empty field support
+  const parseCSVLine = (line: string, delimiter: string): string[] => {
+    const values: string[] = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+      if (char === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === delimiter && !inQuotes) {
+        values.push(current.trim());
+        current = "";
+      } else {
+        current += char;
+      }
+    }
+    values.push(current.trim());
+    return values;
+  };
+
+  // Helper: Normalize flexible CSV header names (handles BOM, case, and Indonesian aliases)
+  const normalizeHeaderKey = (rawHeader: string): string => {
+    const clean = rawHeader
+      .replace(/^\uFEFF/, "")
+      .replace(/^["']|["']$/g, "")
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_");
+
+    const aliasMap: Record<string, string> = {
+      kode: "sku",
+      kode_sku: "sku",
+      product_sku: "sku",
+      nama: "name",
+      nama_produk: "name",
+      nama_busana: "name",
+      product_name: "name",
+      kategori: "category",
+      deskripsi: "description",
+      keterangan: "description",
+      harga: "rental_price",
+      harga_sewa: "rental_price",
+      "harga_sewa_(idr)": "rental_price",
+      price: "rental_price",
+      durasi: "rental_duration_days",
+      durasi_sewa: "rental_duration_days",
+      size: "sizes",
+      ukuran: "sizes",
+      lingkar_dada: "bust_measurement",
+      panjang_busana: "garment_length",
+      tinggi_badan: "recommended_height",
+      kelengkapan: "accessories",
+      aksesoris: "accessories",
+      included_accessories: "accessories",
+      stok: "inventory_quantity",
+      stock: "inventory_quantity",
+      jumlah: "inventory_quantity",
+      unit_inventaris: "inventory_quantity",
+      kondisi: "condition",
+      status: "publication_status",
+      status_publikasi: "publication_status",
+      unggulan: "is_featured",
+      featured: "is_featured",
+      populer: "is_popular",
+      popular: "is_popular",
+      foto: "main_image_url",
+      gambar: "main_image_url",
+      image: "main_image_url",
+      image_url: "main_image_url",
+    };
+
+    return aliasMap[clean] || clean;
+  };
+
+  const normalizePublicationStatus = (raw?: string): "published" | "draft" | "archived" => {
+    const val = (raw || "").trim().toLowerCase();
+    if (val === "draft" || val === "konsep") return "draft";
+    if (val === "archived" || val === "arsip") return "archived";
+    return "published";
+  };
+
+  const normalizePrice = (raw?: string): number => {
+    const digits = String(raw || "").replace(/[^0-9]/g, "");
+    return Number(digits) || 150000;
+  };
+
+  const normalizeImage = (raw?: string): string => {
+    const trimmed = (raw || "").trim();
+    if (!trimmed) return "/images/hero-baju-bodo.jpg";
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/")) {
+      return trimmed;
+    }
+    return `/images/products/${trimmed}`;
+  };
+
   // Step 1: Download CSV Template
   const handleDownloadTemplate = () => {
-    const blob = new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + SAMPLE_CSV], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -71,7 +187,7 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
     document.body.removeChild(link);
   };
 
-  // Step 2: Handle File Upload & Simple CSV Parser
+  // Step 2: Handle File Upload & RFC-4180 CSV Parser
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -85,35 +201,50 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
     };
 
     reader.readAsText(file);
+    e.target.value = "";
   };
 
   const parseCSV = (csvText: string) => {
-    const lines = csvText.split(/\r?\n/).filter((line) => line.trim().length > 0);
+    const cleanText = csvText.replace(/^\uFEFF/, "");
+    const lines = cleanText.split(/\r?\n/).filter((line) => line.trim().length > 0);
     if (lines.length < 2) {
-      alert("File CSV tidak memiliki data baris.");
+      alert("File CSV harus memiliki baris header dan minimal 1 baris data.");
       return;
     }
 
-    // Split headers
-    const headers = lines[0].split(",").map((h) => h.trim().replace(/^["']|["']$/g, ""));
+    // Auto-detect delimiter (supports comma and Indonesian Excel semicolon)
+    const headerLine = lines[0];
+    const commaCount = (headerLine.match(/,/g) || []).length;
+    const semicolonCount = (headerLine.match(/;/g) || []).length;
+    const delimiter = semicolonCount > commaCount ? ";" : ",";
+
+    const headers = parseCSVLine(headerLine, delimiter).map(normalizeHeaderKey);
     const rows: any[] = [];
 
     for (let i = 1; i < lines.length; i++) {
-      // Regex CSV parse to handle quotes and commas inside quotes
-      const rowValues = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(",");
-      const rowObj: any = {};
+      const rowValues = parseCSVLine(lines[i], delimiter);
+      if (rowValues.every((v) => v === "")) continue;
 
+      const rowObj: any = {};
       headers.forEach((h, index) => {
-        let val = rowValues[index] || "";
-        val = val.replace(/^["']|["']$/g, "").trim();
-        rowObj[h] = val;
+        if (h) {
+          rowObj[h] = (rowValues[index] ?? "").trim();
+        }
       });
 
+      if (rowObj.rental_price) {
+        rowObj.rental_price = String(normalizePrice(rowObj.rental_price));
+      }
       rows.push(rowObj);
     }
 
+    if (rows.length === 0) {
+      alert("Tidak ada baris produk yang terbaca dari file CSV.");
+      return;
+    }
+
     setParsedRows(rows);
-    setCurrentStep(3); // Go to Preview
+    setCurrentStep(3);
   };
 
   // Step 4: Validate Data
@@ -122,7 +253,6 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
     setValidationErrors([]);
 
     try {
-      // Run validation through server API for SSRF checks
       const response = await fetch("/api/products/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -142,12 +272,11 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
 
       setCurrentStep(4);
     } catch {
-      // Fallback local validation
       const errors: Array<{ row: number; error: string }> = [];
       parsedRows.forEach((r, idx) => {
         if (!r.sku) errors.push({ row: idx + 1, error: "SKU tidak boleh kosong" });
         if (!r.name) errors.push({ row: idx + 1, error: "Nama produk tidak boleh kosong" });
-        if (!r.rental_price || isNaN(Number(r.rental_price))) {
+        if (!r.rental_price || isNaN(normalizePrice(r.rental_price))) {
           errors.push({ row: idx + 1, error: "Harga sewa tidak valid" });
         }
       });
@@ -158,71 +287,172 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
     }
   };
 
-  // Step 5: Execute Import
+  // Step 5: Execute Import (single atomic batch sync with error boundary)
   const executeImport = async () => {
     setIsImporting(true);
-    let created = 0;
-    let updated = 0;
     let skipped = 0;
-    let failed = 0;
+    let preFailed = 0;
+    const preErrors: string[] = [];
 
-    const existingData = await getProducts({ pageSize: 1000 });
-    const existingSkus = new Set(existingData.products.map((p) => p.sku?.toUpperCase()));
+    try {
+      const [existingData, categoriesList] = await Promise.all([
+        getProducts({ publicationStatus: "all", pageSize: 2000 }),
+        getCategories(),
+      ]);
 
-    for (const row of parsedRows) {
-      const sku = (row.sku || "").toUpperCase();
+      const existingBySku = new Map(
+        existingData.products
+          .filter((p) => p.sku)
+          .map((p) => [p.sku!.toUpperCase(), p])
+      );
 
-      try {
-        if (existingSkus.has(sku)) {
+      const seenNewSkus = new Set<string>();
+
+      const resolveOrCreateCategory = async (catRaw?: string, fallbackImage?: string) => {
+        const cleaned = (catRaw || "").trim();
+        const target = cleaned.toLowerCase();
+        if (!target) return categoriesList[0];
+
+        const existing = categoriesList.find(
+          (c) =>
+            c.name.toLowerCase() === target ||
+            c.slug.toLowerCase() === target ||
+            c.name.toLowerCase().includes(target) ||
+            target.includes(c.name.toLowerCase())
+        );
+        if (existing) return existing;
+
+        const slug = target.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        const createdCatRes = await createCategory({
+          name: cleaned,
+          slug: slug || `kat-${Date.now()}`,
+          description: `Koleksi ${cleaned} Araya Official Makassar`,
+          image: fallbackImage || "/images/hero-baju-bodo.jpg",
+          displayOrder: categoriesList.length + 1,
+          isPublished: true,
+        });
+
+        if (createdCatRes.success && createdCatRes.category) {
+          categoriesList.push(createdCatRes.category);
+          return createdCatRes.category;
+        }
+
+        return categoriesList[0];
+      };
+
+      const operations: Parameters<typeof importProductsBatch>[0] = [];
+
+      for (let idx = 0; idx < parsedRows.length; idx++) {
+        const row = parsedRows[idx];
+        const sku = (row.sku || "").trim().toUpperCase();
+        const name = (row.name || "").trim();
+
+        if (!sku || !name) {
+          preFailed++;
+          preErrors.push(`Baris ${idx + 1}: SKU atau Nama Busana kosong.`);
+          continue;
+        }
+
+        const sizes = row.sizes
+          ? String(row.sizes)
+              .split(/[,;|]+/)
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : ["M"];
+        const accessories = row.accessories
+          ? String(row.accessories)
+              .split(/[;|]+/)
+              .map((a) => a.trim())
+              .filter(Boolean)
+          : [];
+        const price = normalizePrice(row.rental_price);
+        const pubStatus = normalizePublicationStatus(row.publication_status);
+        const imageUrl = normalizeImage(row.main_image_url);
+        const matchedCat = await resolveOrCreateCategory(row.category, imageUrl);
+        const isFeatured = /^(true|1|ya|yes)$/i.test(String(row.is_featured || ""));
+        const isPopular = /^(true|1|ya|yes)$/i.test(String(row.is_popular || ""));
+
+        const match = existingBySku.get(sku);
+        if (match) {
           if (importMode === "update") {
-            const match = existingData.products.find((p) => p.sku?.toUpperCase() === sku);
-            if (match) {
-              await updateProduct(match.id, {
-                name: row.name,
-                price: Number(row.rental_price),
-                description: row.description,
-                image: row.main_image_url || match.image,
-              });
-              updated++;
-            }
+            operations.push({
+              mode: "update",
+              id: match.id,
+              updates: {
+                name,
+                category: matchedCat?.name || match.category,
+                categorySlug: matchedCat?.slug || match.categorySlug,
+                categoryId: matchedCat?.id || match.categoryId,
+                price,
+                description: row.description || match.description,
+                image: row.main_image_url ? imageUrl : match.image,
+                sizes,
+                includes: accessories.length > 0 ? accessories : match.includes,
+                rentalDurationDays: Number(row.rental_duration_days) || match.rentalDurationDays || 3,
+                inventoryQuantity: Number(row.inventory_quantity) || match.inventoryQuantity || 1,
+                publicationStatus: pubStatus,
+              },
+            });
           } else {
             skipped++;
           }
+        } else if (seenNewSkus.has(sku)) {
+          skipped++;
         } else {
-          // Create new
-          const sizes = row.sizes ? row.sizes.split(";").map((s: string) => s.trim()) : ["M"];
-          const accessories = row.accessories
-            ? row.accessories.split(";").map((a: string) => a.trim())
-            : [];
-
-          await createProduct({
-            sku,
-            name: row.name,
-            slug: `${row.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${sku.toLowerCase()}`,
-            categoryId: "cat-1",
-            description: row.description || row.name,
-            rentalPrice: Number(row.rental_price) || 150000,
-            rentalDurationDays: Number(row.rental_duration_days) || 3,
-            sizes,
-            includedAccessories: accessories,
-            bustMeasurement: row.bust_measurement,
-            garmentLength: row.garment_length,
-            recommendedHeight: row.recommended_height,
-            condition: row.condition || "Sangat Baik",
-            mainImageUrl: row.main_image_url || "/images/hero-baju-bodo.jpg",
-            publicationStatus: (row.publication_status as any) || "published",
-            initialInventoryUnits: Number(row.inventory_quantity) || 1,
+          seenNewSkus.add(sku);
+          const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+          operations.push({
+            mode: "create",
+            data: {
+              sku,
+              name,
+              slug: `${slugBase}-${sku.toLowerCase()}`,
+              categoryId: matchedCat?.id || "cat-1",
+              description: row.description || name,
+              rentalPrice: price,
+              rentalDurationDays: Number(row.rental_duration_days) || 3,
+              sizes,
+              includedAccessories: accessories,
+              bustMeasurement: row.bust_measurement,
+              garmentLength: row.garment_length,
+              recommendedHeight: row.recommended_height,
+              condition: row.condition || "Sangat Baik",
+              mainImageUrl: imageUrl,
+              publicationStatus: pubStatus,
+              isFeatured,
+              isPopular,
+              initialInventoryUnits: Number(row.inventory_quantity) || 1,
+            },
           });
-          created++;
         }
-      } catch {
-        failed++;
       }
-    }
 
-    setImportSummary({ created, updated, skipped, failed });
-    setIsImporting(false);
-    setCurrentStep(5);
+      const batchRes = await importProductsBatch(operations);
+
+      if (batchRes.created > 0 || batchRes.updated > 0) {
+        onSuccess();
+      }
+
+      setImportSummary({
+        created: batchRes.created,
+        updated: batchRes.updated,
+        skipped,
+        failed: preFailed + batchRes.failed,
+        errors: [...preErrors, ...batchRes.errors],
+      });
+      setCurrentStep(5);
+    } catch (err: any) {
+      setImportSummary({
+        created: 0,
+        updated: 0,
+        skipped,
+        failed: parsedRows.length,
+        errors: [err?.message || "Gagal mengeksekusi import CSV."],
+      });
+      setCurrentStep(5);
+    } finally {
+      setIsImporting(false);
+    }
   };
 
   const handleDownloadErrorReport = () => {
@@ -250,8 +480,8 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
             </p>
           </div>
           <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-white transition"
+            onClick={resetWizardAndClose}
+            className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-white transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -407,6 +637,7 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
                       <th className="p-2.5">Harga Sewa</th>
                       <th className="p-2.5">Durasi</th>
                       <th className="p-2.5">Ukuran</th>
+                      <th className="p-2.5">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#DED8D2]">
@@ -421,6 +652,11 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
                         </td>
                         <td className="p-2.5">{r.rental_duration_days || 3} hari</td>
                         <td className="p-2.5">{r.sizes || "M"}</td>
+                        <td className="p-2.5">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {normalizePublicationStatus(r.publication_status)}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -578,12 +814,38 @@ export default function ImportWizard({ isOpen, onClose, onSuccess }: ImportWizar
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3 pt-4">
+              {importSummary.skipped > 0 && importSummary.created === 0 && importSummary.updated === 0 && (
+                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-left text-xs text-amber-900">
+                  Seluruh {importSummary.skipped} SKU pada file CSV sudah ada di katalog. Jika ingin memperbarui data produk yang sudah ada, kembali ke Langkah 3 lalu pilih mode{" "}
+                  <strong>&ldquo;Perbarui SKU Sama&rdquo;</strong>.
+                </div>
+              )}
+
+              {importSummary.errors && importSummary.errors.length > 0 && (
+                <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-left text-xs text-red-900 space-y-1 max-h-36 overflow-y-auto">
+                  <p className="font-bold">Detail Baris Gagal:</p>
+                  {importSummary.errors.map((msg, idx) => (
+                    <p key={idx} className="text-[11px]">
+                      • {msg}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+                <a
+                  href="/#katalog"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-5 py-2.5 rounded-xl border border-[#DED8D2] hover:border-[#5A294F] bg-white text-[#5A294F] text-xs font-semibold transition"
+                >
+                  Lihat di Homepage (#katalog)
+                </a>
                 <button
                   type="button"
                   onClick={() => {
                     onSuccess();
-                    onClose();
+                    resetWizardAndClose();
                   }}
                   className="px-6 py-2.5 rounded-xl bg-[#5A294F] hover:bg-[#3E1D36] text-white text-xs font-semibold transition cursor-pointer shadow-xs"
                 >

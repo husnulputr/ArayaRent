@@ -195,7 +195,7 @@ export default function AdminProductsPage() {
             Katalog Produk Busana
           </h1>
           <p className="text-xs sm:text-sm text-[#766F70] mt-1">
-            Kelola data pakaian adat Bugis-Makassar, jas resmi, kebaya, gaun pesta, dan aksesoris
+            Kelola data pakaian adat Bugis-Makassar, jas resmi, gaun pesta, dan aksesoris
           </p>
         </div>
 
@@ -592,8 +592,11 @@ export default function AdminProductsPage() {
         isOpen={isImportOpen}
         onClose={() => setIsImportOpen(false)}
         onSuccess={() => {
+          setPage(1);
+          setSelectedCategory("all");
+          setSelectedStatus("all");
           fetchProducts();
-          setAlertFeedback({ type: "success", message: "Import katalog CSV berhasil diproses." });
+          setAlertFeedback({ type: "success", message: "Import katalog CSV berhasil diproses dan disinkronkan." });
         }}
       />
     </div>

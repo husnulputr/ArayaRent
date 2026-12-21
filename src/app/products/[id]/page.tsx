@@ -1,14 +1,14 @@
-import React, { Suspense } from "react";
+import React from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { products } from "@/data/products";
+import { products as staticProducts } from "@/data/products";
+import { getServerProducts } from "@/lib/supabase/products-server";
 import ProductDetailClient from "./ProductDetailClient";
-import { Product } from "@/types";
 
 export const instant = false;
 
 export async function generateStaticParams() {
-  return products.map((p) => ({
+  return staticProducts.map((p) => ({
     id: p.id,
   }));
 }
@@ -19,7 +19,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = products.find((p) => p.id === id || p.slug === id);
+  const allProducts = await getServerProducts({ allowCookies: false });
+  const product = allProducts.find((p) => p.id === id || p.slug === id || p.sku === id);
 
   if (!product) {
     return {
@@ -40,27 +41,37 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductPage({ params }: PageProps) {
   const { id } = await params;
-  const product = products.find((p) => p.id === id || p.slug === id);
+  const allProducts = await getServerProducts({ allowCookies: false });
+  const product = allProducts.find((p) => p.id === id || p.slug === id || p.sku === id);
 
   if (!product) {
     notFound();
   }
 
   // Related products from the same category or popular products
-  const related = products
-    .filter((p) => p.id !== product.id && (p.categorySlug === product.categorySlug || p.category === product.category))
+  const related = allProducts
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        (p.categorySlug === product.categorySlug || p.category === product.category)
+    )
     .slice(0, 3);
 
-  const fallbackRelated = related.length < 3
-    ? [...related, ...products.filter((p) => p.id !== product.id && !related.some(r => r.id === p.id))].slice(0, 3)
-    : related;
+  const fallbackRelated =
+    related.length < 3
+      ? [
+          ...related,
+          ...allProducts.filter(
+            (p) => p.id !== product.id && !related.some((r) => r.id === p.id)
+          ),
+        ].slice(0, 3)
+      : related;
 
   return (
     <ProductDetailClient
       product={product}
       relatedProducts={fallbackRelated}
-      allProducts={products}
+      allProducts={allProducts}
     />
   );
 }
-

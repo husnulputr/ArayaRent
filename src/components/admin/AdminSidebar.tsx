@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,8 +20,8 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
-import { logoutAdmin } from "@/lib/permissions/auth";
 import BrandLogo from "@/components/BrandLogo";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 
 interface AdminSidebarProps {
   isCollapsed: boolean;
@@ -42,9 +42,7 @@ const mainNavItems = [
   { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
 ];
 
-const systemNavItems = [
-  { href: "/admin/settings", label: "Pengaturan", icon: Settings },
-];
+const systemNavItems = [{ href: "/admin/settings", label: "Pengaturan", icon: Settings }];
 
 export default function AdminSidebar({
   isCollapsed,
@@ -53,11 +51,11 @@ export default function AdminSidebar({
   onCloseMobile,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
-  const handleLogout = async () => {
-    if (confirm("Apakah Anda yakin ingin keluar dari Admin Panel?")) {
-      await logoutAdmin();
-    }
+  const handleLogoutClick = () => {
+    onCloseMobile();
+    setIsLogoutModalOpen(true);
   };
 
   const sidebarContent = (
@@ -76,21 +74,11 @@ export default function AdminSidebar({
       <div className="h-18 px-4 border-b border-white/10 flex items-center justify-between shrink-0 overflow-hidden relative z-10">
         {!isCollapsed ? (
           <div className="flex items-center min-w-0 pr-1">
-            <BrandLogo
-              variant="admin"
-              theme="dark"
-              href="/admin/dashboard"
-              showSubtitle={false}
-            />
+            <BrandLogo variant="admin" theme="dark" href="/admin/dashboard" showSubtitle={false} />
           </div>
         ) : (
           <div className="mx-auto flex items-center justify-center">
-            <BrandLogo
-              variant="icon"
-              theme="dark"
-              href="/admin/dashboard"
-              size={28}
-            />
+            <BrandLogo variant="icon" theme="dark" href="/admin/dashboard" size={28} />
           </div>
         )}
 
@@ -186,7 +174,7 @@ export default function AdminSidebar({
             {/* Logout button */}
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={handleLogoutClick}
               title={isCollapsed ? "Logout" : undefined}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-300 hover:text-red-200 hover:bg-red-500/10 transition group text-left cursor-pointer"
             >
@@ -249,6 +237,8 @@ export default function AdminSidebar({
           </div>
         </div>
       )}
+
+      <LogoutConfirmModal isOpen={isLogoutModalOpen} onClose={() => setIsLogoutModalOpen(false)} />
     </>
   );
 }

@@ -67,7 +67,8 @@ export async function POST(req: NextRequest) {
       const sku = (row.sku || "").trim().toUpperCase();
       const name = (row.name || "").trim();
       const category = (row.category || "").trim();
-      const price = Number(row.rental_price);
+      const rawPrice = String(row.rental_price ?? "").replace(/[^0-9]/g, "");
+      const price = Number(rawPrice);
       const duration = Number(row.rental_duration_days) || 3;
       const imageUrl = (row.main_image_url || "").trim();
 

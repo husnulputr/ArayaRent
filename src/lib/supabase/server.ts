@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { isSupabaseConfigured } from "./config";
+import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "./config";
 
 export async function getSupabaseServerClient() {
   if (!isSupabaseConfigured()) {
@@ -8,8 +8,8 @@ export async function getSupabaseServerClient() {
   }
 
   const cookieStore = await cookies();
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const supabaseUrl = getSupabaseUrl()!;
+  const supabaseAnonKey = getSupabaseAnonKey()!;
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createBooking, getBookingById, getBookings, updateBookingStatus } from "@/lib/data-layer/store";
+import { getServerProducts } from "@/lib/supabase/products-server";
 
 export async function GET(req: NextRequest) {
   try {
@@ -68,6 +69,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const serverCatalog = await getServerProducts();
+
     // Call atomic creation
     const result = await createBooking({
       customerName,
@@ -84,6 +87,7 @@ export async function POST(req: NextRequest) {
       durationDays: Number(durationDays) || 3,
       paymentType: paymentType === "dp" ? "dp" : "full",
       items,
+      catalogOverride: serverCatalog,
     });
 
     if (!result.success) {

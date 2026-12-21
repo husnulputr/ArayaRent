@@ -11,6 +11,7 @@ const routeLabels: Record<string, string> = {
   products: "Katalog Produk",
   new: "Tambah Baru",
   edit: "Ubah",
+  photos: "Kelola Foto Katalog",
   categories: "Kategori",
   inventory: "Inventaris",
   bookings: "Booking Penyewaan",
@@ -57,13 +58,13 @@ export default function AdminBreadcrumbs() {
               <React.Fragment key={currentPath}>
                 <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                 {isLast ? (
-                  <span className="font-semibold text-[#292526] truncate max-w-[160px] sm:max-w-none">
+                  <span className="font-semibold text-[#292526] truncate max-w-40 sm:max-w-none">
                     {label}
                   </span>
                 ) : (
                   <Link
                     href={currentPath}
-                    className="hover:text-[#5A294F] transition truncate max-w-[120px] sm:max-w-none"
+                    className="hover:text-[#5A294F] transition truncate max-w-30 sm:max-w-none"
                   >
                     {label}
                   </Link>

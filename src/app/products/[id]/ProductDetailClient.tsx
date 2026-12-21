@@ -17,6 +17,8 @@ import {
   Loader2,
   ChevronRight,
   MessageCircle,
+  Minus,
+  Plus,
 } from "lucide-react";
 import { Product } from "@/types";
 import Navbar from "@/components/Navbar";
@@ -29,6 +31,12 @@ import SearchModal from "@/components/SearchModal";
 import CheckoutModal from "@/components/CheckoutModal";
 import { formatRupiah, addDaysToDate, calculateDaysBetween } from "@/lib/utils/formatters";
 import { useRealtimeSync } from "@/lib/data-layer/useRealtimeSync";
+import {
+  formatReadableDateIndo,
+  loadStoredCart,
+  mergeCartItem,
+  saveStoredCart,
+} from "@/lib/utils/cart-storage";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -46,6 +54,7 @@ export default function ProductDetailClient({
   const [rentalDate, setRentalDate] = useState<string>("");
   const [returnDate, setReturnDate] = useState<string>("");
   const [durationDays, setDurationDays] = useState<number>(3);
+  const [quantity, setQuantity] = useState<number>(1);
   const [todayStr, setTodayStr] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCheckingAvail, setIsCheckingAvail] = useState(false);
@@ -66,12 +75,14 @@ export default function ProductDetailClient({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Ensure exactly 3 thumbnails for the luxury editorial layout
-  const rawGallery = product.galleryImages && product.galleryImages.length > 0
-    ? product.galleryImages
-    : [product.image];
-  const gallery = rawGallery.length >= 3
-    ? rawGallery.slice(0, 3)
-    : [rawGallery[0], rawGallery[1] || rawGallery[0], rawGallery[2] || rawGallery[0]];
+  const rawGallery =
+    product.galleryImages && product.galleryImages.length > 0
+      ? product.galleryImages
+      : [product.image];
+  const gallery =
+    rawGallery.length >= 3
+      ? rawGallery.slice(0, 3)
+      : [rawGallery[0], rawGallery[1] || rawGallery[0], rawGallery[2] || rawGallery[0]];
   const activeImage = gallery[activeImageIndex] || product.image;
 
   useEffect(() => {
@@ -81,6 +92,7 @@ export default function ProductDetailClient({
     setRentalDate(today);
     setReturnDate(addDaysToDate(today, defDuration));
     setDurationDays(defDuration);
+    setCartItems(loadStoredCart());
   }, [product]);
 
   const handleStartDateChange = (val: string) => {
@@ -150,24 +162,26 @@ export default function ProductDetailClient({
     }
   };
 
+  const updateCart = (updater: (prev: CartItem[]) => CartItem[]) => {
+    setCartItems((prev) => {
+      const next = updater(prev);
+      saveStoredCart(next);
+      return next;
+    });
+  };
+
   const handleAddToCart = (
     p: Product,
     size: string,
     startDate: string,
     endDate?: string,
-    days?: number
+    days?: number,
+    qty: number = 1
   ) => {
-    const finalEnd = endDate || addDaysToDate(startDate, days || 3);
-    const newItem: CartItem = {
-      id: `${p.id}-${size}-${Date.now()}`,
-      product: p,
-      size,
-      startDate,
-      endDate: finalEnd,
-      durationDays: days || durationDays || 3,
-    };
-    setCartItems((prev) => [...prev, newItem]);
-    showToast(`"${p.name}" (${size}) dimasukkan ke Tas Sewa!`);
+    updateCart((prev) =>
+      mergeCartItem(prev, p, size, startDate, endDate, days || durationDays, qty)
+    );
+    showToast(`${qty}x "${p.name}" (${size}) masuk ke Keranjang!`);
   };
 
   const handleDirectCheckout = (
@@ -175,28 +189,22 @@ export default function ProductDetailClient({
     size: string,
     startDate: string,
     endDate?: string,
-    days?: number
+    days?: number,
+    qty: number = 1
   ) => {
-    const finalEnd = endDate || addDaysToDate(startDate, days || 3);
-    const newItem: CartItem = {
-      id: `${p.id}-${size}-${Date.now()}`,
-      product: p,
-      size,
-      startDate,
-      endDate: finalEnd,
-      durationDays: days || durationDays || 3,
-    };
-    setCartItems([newItem]);
+    const directItems = mergeCartItem([], p, size, startDate, endDate, days || durationDays, qty);
+    setCartItems(directItems);
+    saveStoredCart(directItems);
     setIsCheckoutOpen(true);
   };
 
-  const formatDatePill = (dateStr: string) => {
-    if (!dateStr) return "--/--/----";
-    const parts = dateStr.split("-");
-    if (parts.length !== 3) return dateStr;
-    const [y, m, d] = parts;
-    return `${m}/${d}/${y}`;
+  const handleUpdateCartQuantity = (id: string, nextQty: number) => {
+    updateCart((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, quantity: Math.max(1, nextQty) } : item))
+    );
   };
+
+  const formatDatePill = (dateStr: string) => formatReadableDateIndo(dateStr);
 
   const getEndDateStr = (startStr: string, days: number = 3) => {
     if (!startStr) return "--/--/----";
@@ -217,12 +225,24 @@ export default function ProductDetailClient({
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-text-main selection:bg-royal-plum selection:text-white">
-      {/* Toast Notification */}
+      {/* Toast Notification with Cart Shortcut */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-300">
-          <div className="bg-royal-plum text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium border border-[#7A3E6F]/30">
-            <Sparkles className="w-4 h-4 text-amber-300" />
+          <div className="bg-royal-plum text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-medium border border-[#7A3E6F]/30">
+            <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
             <span>{toastMessage}</span>
+            {cartItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setToastMessage(null);
+                  setIsCartOpen(true);
+                }}
+                className="px-2.5 py-1 rounded-full bg-gold text-[#292526] text-[11px] font-bold hover:brightness-110 transition cursor-pointer shrink-0"
+              >
+                Lihat Keranjang
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -230,15 +250,14 @@ export default function ProductDetailClient({
       {/* Header */}
       <Navbar
         wishlistCount={wishlist.length}
-        cartCount={cartItems.length}
+        cartCount={cartItems.reduce((sum, i) => sum + (i.quantity || 1), 0)}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenWishlist={() => setIsWishlistOpen(true)}
       />
 
-      <main className="flex-grow pt-24 sm:pt-28">
+      <main className="grow pt-24 sm:pt-28">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           {/* Subtle Breadcrumb */}
           <nav className="flex items-center gap-2 text-xs text-[#7A6B75] mb-6 sm:mb-8 font-light">
             <Link href="/" className="hover:text-royal-plum transition-colors">
@@ -249,22 +268,18 @@ export default function ProductDetailClient({
               Katalog
             </Link>
             <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-            <span className="text-royal-plum font-medium truncate max-w-[200px]">
-              {product.name}
-            </span>
+            <span className="text-royal-plum font-medium truncate max-w-50">{product.name}</span>
           </nav>
 
           {/* ========================================================================= */}
           {/* EXACT REFERENCE PRODUCT SECTION: ASYMMETRIC 2-COLUMN LUXURY EDITORIAL */}
           {/* ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            
             {/* ----------------------------------------------------------------------- */}
             {/* LEFT COLUMN: Main Showcase Card & 3 Horizontal Thumbnails (6 cols) */}
             {/* ----------------------------------------------------------------------- */}
             <div className="lg:col-span-6 flex flex-col items-center">
               <div className="w-full max-w-md lg:max-w-none">
-                
                 {/* Main Product Image Card */}
                 <div className="relative aspect-[3/3.8] w-full rounded-[28px] sm:rounded-[34px] overflow-hidden bg-[#EDE6E2] shadow-[0_12px_36px_rgba(61,20,53,0.06)] border border-border group">
                   <Image
@@ -330,7 +345,6 @@ export default function ProductDetailClient({
                     </button>
                   ))}
                 </div>
-
               </div>
             </div>
 
@@ -338,7 +352,6 @@ export default function ProductDetailClient({
             {/* RIGHT COLUMN: Product Details & Interactive Booking Gate (6 cols) */}
             {/* ----------------------------------------------------------------------- */}
             <div className="lg:col-span-6 flex flex-col justify-start pt-1 sm:pt-2">
-              
               {/* Category Pill */}
               <div>
                 <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#EADBE8] text-[#501D44] text-xs font-semibold tracking-wide">
@@ -386,7 +399,7 @@ export default function ProductDetailClient({
               </div>
 
               {/* Rental Date Card ("Tanggal Sewa") */}
-              <div className="p-4 sm:p-5 rounded-[24px] bg-[#F5EDEB] border border-[#E8DCD9] shadow-2xs space-y-3 my-6">
+              <div className="p-4 sm:p-5 rounded-3xl bg-[#F5EDEB] border border-[#E8DCD9] shadow-2xs space-y-3 my-6">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#501D44]">
                   <Calendar className="w-4 h-4 text-[#501D44]" />
                   <span>Tanggal Sewa</span>
@@ -450,7 +463,9 @@ export default function ProductDetailClient({
                     {availStatus.available ? (
                       <p className="text-[11px] text-emerald-800 font-medium flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>{availStatus.message || "Busana siap sewa pada jadwal yang Anda pilih."}</span>
+                        <span>
+                          {availStatus.message || "Busana siap sewa pada jadwal yang Anda pilih."}
+                        </span>
                       </p>
                     ) : (
                       <p className="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1.5">
@@ -462,7 +477,42 @@ export default function ProductDetailClient({
                 )}
               </div>
 
-              {/* Action Buttons: Circular Wishlist + Large Pill Sewa Sekarang */}
+              {/* Quantity Selector & Subtotal Card */}
+              <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#E8DCD9] shadow-2xs mb-5">
+                <div>
+                  <span className="text-xs font-bold text-[#292526] block">Jumlah Busana</span>
+                  <span className="text-xs text-[#766F70]">
+                    Subtotal:{" "}
+                    <strong className="text-[#501D44]">
+                      {formatRupiah(product.price * quantity)}
+                    </strong>
+                    {product.deposit ? ` + Dep. ${formatRupiah(product.deposit * quantity)}` : ""}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 bg-[#F5EDEB] rounded-full p-1.5 border border-[#DDD3CC]">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Kurangi jumlah"
+                    className="w-8 h-8 rounded-full bg-white text-[#501D44] hover:bg-[#501D44] hover:text-white flex items-center justify-center transition cursor-pointer shadow-2xs"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-8 text-center text-sm font-bold text-[#292526]">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                    aria-label="Tambah jumlah"
+                    className="w-8 h-8 rounded-full bg-white text-[#501D44] hover:bg-[#501D44] hover:text-white flex items-center justify-center transition cursor-pointer shadow-2xs"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Action Buttons: Circular Wishlist + Large Pill Sewa Langsung */}
               <div className="flex items-center gap-3.5 pt-1">
                 {/* Circular Wishlist Button */}
                 <button
@@ -476,47 +526,73 @@ export default function ProductDetailClient({
                   <Heart className="w-5 h-5" fill={isWishlisted ? "currentColor" : "none"} />
                 </button>
 
-                {/* Sewa Sekarang CTA Button */}
+                {/* Sewa Langsung CTA Button */}
                 <button
                   type="button"
-                  onClick={() => handleDirectCheckout(product, selectedSize, rentalDate, returnDate, durationDays)}
+                  onClick={() =>
+                    handleDirectCheckout(
+                      product,
+                      selectedSize,
+                      rentalDate,
+                      returnDate,
+                      durationDays,
+                      quantity
+                    )
+                  }
                   disabled={availStatus?.available === false || isCheckingAvail}
                   className="flex-1 py-4 px-8 rounded-full bg-[#501D44] hover:bg-royal-plum text-white text-sm sm:text-base font-semibold shadow-md flex items-center justify-center gap-2.5 transition-all duration-300 hover:shadow-lg cursor-pointer disabled:opacity-40"
                 >
                   <ShoppingBag className="w-4 h-4 text-[#FFFCF7]" />
-                  <span>Sewa Sekarang</span>
+                  <span>Pesan Langsung</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Secondary Option: Add to Cart & Consult */}
-              <div className="flex items-center justify-between gap-3 pt-4 text-xs">
+              {/* Prominent Add to Cart CTA + Consult Link */}
+              <div className="space-y-3 pt-3">
                 <button
                   type="button"
-                  onClick={() => handleAddToCart(product, selectedSize, rentalDate, returnDate, durationDays)}
+                  onClick={() =>
+                    handleAddToCart(
+                      product,
+                      selectedSize,
+                      rentalDate,
+                      returnDate,
+                      durationDays,
+                      quantity
+                    )
+                  }
                   disabled={availStatus?.available === false || isCheckingAvail}
-                  className="text-[#501D44] hover:text-royal-plum font-semibold underline underline-offset-4 cursor-pointer"
+                  className="w-full py-3.5 px-6 rounded-full border-2 border-[#501D44] bg-white hover:bg-[#F5EDEB] text-[#501D44] text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-40"
                 >
-                  + Tambahkan ke Tas Sewa Dahulu
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah ke Keranjang ({quantity})</span>
                 </button>
 
-                <a
-                  href={`https://wa.me/6281141014877?text=${encodeURIComponent(
-                    `Halo Admin Araya, saya ingin konsultasi mengenai busana ${product.name} (${product.category}) untuk tanggal sewa ${rentalDate || "mendatang"}.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-stone-500 hover:text-emerald-700 transition font-medium"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Konsultasi Fitting WhatsApp</span>
-                </a>
+                <div className="flex items-center justify-between gap-3 pt-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setIsCartOpen(true)}
+                    className="text-[#501D44] hover:text-royal-plum font-semibold underline underline-offset-4 cursor-pointer"
+                  >
+                    Buka Keranjang ({cartItems.reduce((s, i) => s + (i.quantity || 1), 0)} pcs)
+                  </button>
+
+                  <a
+                    href={`https://wa.me/6281141014877?text=${encodeURIComponent(
+                      `Halo Admin Araya, saya ingin konsultasi mengenai busana ${product.name} (${product.category}) ukuran ${selectedSize} untuk tanggal sewa ${rentalDate || "mendatang"}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 transition font-semibold"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Tanya Admin di WhatsApp</span>
+                  </a>
+                </div>
               </div>
-
             </div>
-
           </div>
-
         </div>
 
         {/* Royal Plum Satin Silk Wave Transition */}
@@ -545,7 +621,6 @@ export default function ProductDetailClient({
         {/* ========================================================================= */}
         <div className="bg-ivory py-12 sm:py-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            
             {/* Product Specifications & Inclusions Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 sm:p-8 rounded-[28px] bg-white border border-border shadow-xs">
               <div>
@@ -556,10 +631,19 @@ export default function ProductDetailClient({
                   {product.description}
                 </p>
                 <div className="space-y-1.5 text-xs text-[#52494E]">
-                  <p><strong>Material:</strong> {product.material || "Sutra Halus Makassar"}</p>
-                  <p><strong>Gaya:</strong> {product.style || "Bugis-Makassar Autentik"}</p>
-                  <p><strong>Deposit Jaminan:</strong> Rp{product.deposit.toLocaleString("id-ID")} (Refundable)</p>
-                  <p><strong>Durasi Sewa Standar:</strong> {product.duration || "3 hari"}</p>
+                  <p>
+                    <strong>Material:</strong> {product.material || "Sutra Halus Makassar"}
+                  </p>
+                  <p>
+                    <strong>Gaya:</strong> {product.style || "Bugis-Makassar Autentik"}
+                  </p>
+                  <p>
+                    <strong>Deposit Jaminan:</strong> Rp{product.deposit.toLocaleString("id-ID")}{" "}
+                    (Refundable)
+                  </p>
+                  <p>
+                    <strong>Durasi Sewa Standar:</strong> {product.duration || "3 hari"}
+                  </p>
                 </div>
               </div>
 
@@ -616,10 +700,8 @@ export default function ProductDetailClient({
                 </div>
               </div>
             )}
-
           </div>
         </div>
-
       </main>
 
       <Footer />
@@ -667,7 +749,8 @@ export default function ProductDetailClient({
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
-        onRemoveItem={(id) => setCartItems(cartItems.filter((i) => i.id !== id))}
+        onRemoveItem={(id) => updateCart((prev) => prev.filter((i) => i.id !== id))}
+        onUpdateQuantity={handleUpdateCartQuantity}
         onCheckout={() => {
           setIsCartOpen(false);
           setIsCheckoutOpen(true);
@@ -697,7 +780,10 @@ export default function ProductDetailClient({
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
         items={cartItems}
-        onOrderSuccess={() => setCartItems([])}
+        onOrderSuccess={() => {
+          setCartItems([]);
+          saveStoredCart([]);
+        }}
       />
     </div>
   );

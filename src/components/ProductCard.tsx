@@ -86,7 +86,7 @@ export default function ProductCard({
         <div className="absolute inset-x-3 bottom-3 z-10 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
           <div className="w-full py-2.5 px-4 rounded-xl bg-white/95 backdrop-blur-md text-royal-plum text-xs font-semibold shadow-md text-center flex items-center justify-center gap-2 hover:bg-royal-plum hover:text-white transition-colors">
             <Eye className="w-3.5 h-3.5" />
-            <span>Lihat Detail Sewa</span>
+            <span>Pilih Busana</span>
           </div>
         </div>
       </div>

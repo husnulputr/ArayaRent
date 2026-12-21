@@ -223,18 +223,30 @@ export async function getProducts(options?: {
 }): Promise<{ products: Product[]; totalCount: number; page: number; totalPages: number }> {
   initLocalStorage();
 
-  // Real-time synchronization: pull latest from /api/products
+  // Real-time synchronization: pull authoritative catalog from /api/products (all statuses)
   if (isClient()) {
     try {
-      const pubStatus = options?.publicationStatus || "all";
-      const res = await fetch(`/api/products?publicationStatus=${encodeURIComponent(pubStatus)}&_t=${Date.now()}`, {
+      const res = await fetch(`/api/products?publicationStatus=all&_t=${Date.now()}`, {
         cache: "no-store",
       });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.products) && data.products.length > 0) {
-          setStored(KEY_PRODUCTS, data.products);
-          memProducts = data.products;
+          const existingLocal: Product[] = getStored(KEY_PRODUCTS, memProducts);
+          const serverSkus = new Set(
+            data.products.map((p: Product) => p.sku?.toUpperCase()).filter(Boolean)
+          );
+          const serverIds = new Set(data.products.map((p: Product) => p.id));
+          // Keep any local-only products created in-browser if serverless disk wasn't persisted
+          const localOnly = existingLocal.filter(
+            (p: any) =>
+              p?._localOnly &&
+              !serverIds.has(p.id) &&
+              !(p.sku && serverSkus.has(p.sku.toUpperCase()))
+          );
+          const merged = [...localOnly, ...data.products];
+          setStored(KEY_PRODUCTS, merged);
+          memProducts = merged;
         }
       }
     } catch {
@@ -368,7 +380,8 @@ export async function createProduct(data: {
   const cat = categories.find((c) => c.id === data.categoryId) || categories[0];
 
   const now = new Date().toISOString();
-  const newId = `prod-${Date.now()}`;
+  const uidSuffix = Math.random().toString(36).slice(2, 7);
+  const newId = `prod-${Date.now()}-${uidSuffix}`;
   const initialStock = data.initialInventoryUnits || 1;
 
   const newProduct: Product = {
@@ -426,7 +439,7 @@ export async function createProduct(data: {
     const sizeToUse = data.sizes[(i - 1) % data.sizes.length] || "M";
     const pad = i.toString().padStart(2, "0");
     newUnits.push({
-      id: `inv-${Date.now()}-${i}`,
+      id: `inv-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
       productId: newId,
       productName: newProduct.name,
       inventoryCode: `${newProduct.sku}-${sizeToUse}-${pad}`,
@@ -444,21 +457,231 @@ export async function createProduct(data: {
   setStored(KEY_INVENTORY, updatedInv);
   memInventory = updatedInv;
 
-  // Real-time synchronization to server disk & broadcast to active homepage tabs
+  // Real-time synchronization to server (Supabase / disk) & broadcast to active homepage tabs
+  let savedProduct = newProduct;
   if (isClient()) {
+    let syncedDurably = false;
     try {
-      await fetch("/api/products", {
+      const res = await fetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newProduct),
       });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.product) {
+          savedProduct = json.product;
+          syncedDurably = Boolean(json.durable);
+          const storedProduct = syncedDurably
+            ? savedProduct
+            : ({ ...savedProduct, _localOnly: true } as any);
+          const syncedList = [
+            storedProduct,
+            ...list.filter((p) => p.id !== savedProduct.id && p.sku !== savedProduct.sku),
+          ];
+          setStored(KEY_PRODUCTS, syncedList);
+          memProducts = syncedList;
+        }
+      }
     } catch (e) {
-      console.warn("Failed to sync new product to server disk:", e);
+      console.warn("Failed to sync new product to server:", e);
     }
-    broadcastCatalogUpdate({ id: newProduct.id, name: newProduct.name, action: "create" });
+
+    if (!syncedDurably && savedProduct === newProduct) {
+      const localTagged = [{ ...newProduct, _localOnly: true } as any, ...list];
+      setStored(KEY_PRODUCTS, localTagged);
+      memProducts = localTagged;
+    }
+
+    broadcastCatalogUpdate({ id: savedProduct.id, name: savedProduct.name, action: "create" });
   }
 
-  return { success: true, product: newProduct };
+  return { success: true, product: savedProduct };
+}
+
+/**
+ * Batch-creates or updates multiple products (e.g. from CSV import) in one atomic sync call
+ * instead of triggering N sequential disk rewrites and broadcasts.
+ */
+export async function importProductsBatch(
+  operations: Array<
+    | { mode: "create"; data: Parameters<typeof createProduct>[0] }
+    | { mode: "update"; id: string; updates: Partial<Product> }
+  >
+): Promise<{
+  created: number;
+  updated: number;
+  failed: number;
+  errors: string[];
+}> {
+  initLocalStorage();
+  const list: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
+  const invList: InventoryUnit[] = isClient() ? getStored(KEY_INVENTORY, memInventory) : memInventory;
+  const categories = await getCategories();
+
+  let workingProducts = [...list];
+  const newUnits: InventoryUnit[] = [];
+  const serverSyncItems: Product[] = [];
+  let created = 0;
+  let updated = 0;
+  let failed = 0;
+  const errors: string[] = [];
+
+  for (const op of operations) {
+    const now = new Date().toISOString();
+    if (op.mode === "update") {
+      const idx = workingProducts.findIndex((p) => p.id === op.id);
+      if (idx === -1) {
+        failed++;
+        errors.push(`Produk ID ${op.id} tidak ditemukan.`);
+        continue;
+      }
+      const existing = workingProducts[idx];
+      const merged: Product = {
+        ...existing,
+        ...op.updates,
+        formattedPrice: op.updates.price ? formatRupiah(op.updates.price) : existing.formattedPrice,
+        updatedAt: now,
+      };
+      workingProducts[idx] = merged;
+      serverSyncItems.push(merged);
+      updated++;
+    } else {
+      const data = op.data;
+      const skuUpper = data.sku.toUpperCase();
+      if (workingProducts.some((p) => p.sku?.toUpperCase() === skuUpper)) {
+        failed++;
+        errors.push(`Kode SKU "${data.sku}" sudah digunakan.`);
+        continue;
+      }
+
+      const cat = categories.find((c) => c.id === data.categoryId) || categories[0];
+      const uidSuffix = Math.random().toString(36).slice(2, 7);
+      const newId = `prod-${Date.now()}-${uidSuffix}`;
+      const initialStock = data.initialInventoryUnits || 1;
+      const sizes = data.sizes && data.sizes.length > 0 ? data.sizes : ["M"];
+
+      const newProduct: Product = {
+        id: newId,
+        sku: skuUpper,
+        slug: data.slug.toLowerCase(),
+        name: data.name,
+        category: cat ? cat.name : "Umum",
+        categorySlug: cat ? cat.slug : "umum",
+        categoryId: cat ? cat.id : undefined,
+        price: data.rentalPrice,
+        formattedPrice: formatRupiah(data.rentalPrice),
+        duration: `${data.rentalDurationDays || 3} hari`,
+        status: "Tersedia",
+        image: data.mainImageUrl,
+        galleryImages: data.galleryImages || [data.mainImageUrl],
+        shortDescription: data.shortDescription,
+        description: data.description,
+        sizes,
+        colors: data.color ? [data.color] : [],
+        rating: 5.0,
+        reviewCount: 0,
+        deposit: data.deposit || 50000,
+        includes: data.includedAccessories || [],
+        isPopular: !!data.isPopular,
+        isFeatured: !!data.isFeatured,
+        publicationStatus: data.publicationStatus || "published",
+        inventoryQuantity: initialStock,
+        rentalDurationDays: data.rentalDurationDays || 3,
+        additionalDayPrice: data.additionalDayPrice || 0,
+        lateFeePerDay: data.lateFeePerDay || 25000,
+        damagePolicy: data.damagePolicy,
+        clothingType: data.clothingType,
+        material: data.material,
+        style: data.style,
+        bustMeasurement: data.bustMeasurement,
+        waistMeasurement: data.waistMeasurement,
+        garmentLength: data.garmentLength,
+        recommendedHeight: data.recommendedHeight,
+        condition: data.condition || "Baru",
+        adminNotes: data.adminNotes,
+        tags: data.tags || [],
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      workingProducts = [newProduct, ...workingProducts];
+      serverSyncItems.push(newProduct);
+
+      for (let i = 1; i <= initialStock; i++) {
+        const sizeToUse = sizes[(i - 1) % sizes.length] || "M";
+        const pad = i.toString().padStart(2, "0");
+        newUnits.push({
+          id: `inv-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+          productId: newId,
+          productName: newProduct.name,
+          inventoryCode: `${newProduct.sku}-${sizeToUse}-${pad}`,
+          size: sizeToUse,
+          condition: "Baru",
+          currentStatus: "Available",
+          accessoriesComplete: true,
+          notes: "Unit baru dimasukkan melalui Import CSV",
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+      created++;
+    }
+  }
+
+  if (newUnits.length > 0) {
+    const updatedInv = [...newUnits, ...invList];
+    setStored(KEY_INVENTORY, updatedInv);
+    memInventory = updatedInv;
+  }
+
+  let syncedDurably = false;
+  if (isClient() && serverSyncItems.length > 0) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ products: serverSyncItems }),
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.products)) {
+          syncedDurably = Boolean(json.durable);
+          const serverBySku = new Map(
+            json.products.map((p: Product) => [p.sku?.toUpperCase(), p])
+          );
+          workingProducts = workingProducts.map((p) => {
+            const srv = p.sku ? serverBySku.get(p.sku.toUpperCase()) : undefined;
+            if (!srv) return p;
+            return syncedDurably ? srv : ({ ...srv, _localOnly: true } as any);
+          });
+        }
+      }
+    } catch (err) {
+      console.warn("[importProductsBatch] Server batch sync warning:", err);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (!syncedDurably) {
+      const batchSkus = new Set(serverSyncItems.map((p) => p.sku?.toUpperCase()));
+      workingProducts = workingProducts.map((p) =>
+        p.sku && batchSkus.has(p.sku.toUpperCase()) ? ({ ...p, _localOnly: true } as any) : p
+      );
+    }
+  }
+
+  setStored(KEY_PRODUCTS, workingProducts);
+  memProducts = workingProducts;
+
+  if (isClient() && (created > 0 || updated > 0)) {
+    broadcastCatalogUpdate({ action: "import", created, updated });
+  }
+
+  return { created, updated, failed, errors };
 }
 
 export async function updateProduct(
@@ -995,7 +1218,8 @@ export function checkProductAvailability(
   size: string,
   startDate: string,
   endDate: string,
-  excludeBookingId?: string
+  excludeBookingId?: string,
+  fallbackProduct?: Product
 ): {
   available: boolean;
   availableUnits: InventoryUnit[];
@@ -1011,7 +1235,7 @@ export function checkProductAvailability(
   // Auto-provision physical unit if catalog product exists with this size but no unit pre-seeded
   if (matchingUnits.length === 0) {
     const products: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
-    const prod = products.find((p) => p.id === productId);
+    const prod = products.find((p) => p.id === productId) || fallbackProduct;
     if (prod) {
       const code = `${prod.sku || "BUSANA"}-${size.toUpperCase().replace(/\s+/g, "")}-01`;
       const autoUnit: InventoryUnit = {
@@ -1063,11 +1287,13 @@ export async function createBooking(data: {
     productId: string;
     productName: string;
     size: string;
+    quantity?: number;
     rentalPrice?: number;
     deposit?: number;
     startDate?: string;
     endDate?: string;
   }>;
+  catalogOverride?: Product[];
 }): Promise<{ success: boolean; booking?: Booking; payment?: Payment; error?: string }> {
   initLocalStorage();
 
@@ -1101,17 +1327,40 @@ export async function createBooking(data: {
   const duration = data.durationDays || calculateDaysBetween(startDay, endDay) || 3;
 
   // Load official catalog products to enforce server-side price integrity
-  const catalogList: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
+  const baseCatalogList: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
+  const catalogList: Product[] =
+    data.catalogOverride && data.catalogOverride.length > 0
+      ? [...data.catalogOverride, ...baseCatalogList]
+      : baseCatalogList;
   const invList: InventoryUnit[] = isClient() ? getStored(KEY_INVENTORY, memInventory) : memInventory;
 
   const bookingItems: BookingItem[] = [];
   let totalRentAmount = 0;
   let totalDepositAmount = 0;
 
+  // Expand quantities cleanly so each unit/item is tracked
+  const expandedItems: Array<{
+    productId: string;
+    productName: string;
+    size: string;
+    rentalPrice?: number;
+    deposit?: number;
+    startDate?: string;
+    endDate?: string;
+  }> = [];
+  for (const item of data.items) {
+    const qty = Math.max(1, Number(item.quantity) || 1);
+    for (let q = 0; q < qty; q++) {
+      expandedItems.push(item);
+    }
+  }
+
   // Collision prevention & unit allocation per item
-  for (let idx = 0; idx < data.items.length; idx++) {
-    const requested = data.items[idx];
-    const officialProduct = catalogList.find((p) => p.id === requested.productId);
+  for (let idx = 0; idx < expandedItems.length; idx++) {
+    const requested = expandedItems[idx];
+    const officialProduct = catalogList.find(
+      (p) => p.id === requested.productId || p.slug === requested.productId
+    );
 
     if (!officialProduct) {
       return { success: false, error: `Busana dengan ID "${requested.productId}" tidak ditemukan di katalog.` };
@@ -1122,7 +1371,9 @@ export async function createBooking(data: {
       officialProduct.id,
       requested.size,
       startDay,
-      endDay
+      endDay,
+      undefined,
+      officialProduct
     );
 
     if (!availCheck.available || availCheck.availableUnits.length === 0) {
@@ -1637,7 +1888,8 @@ export async function submitReturnInspection(data: {
 
 export async function getDashboardStats() {
   initLocalStorage();
-  const products: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
+  const prodData = await getProducts({ publicationStatus: "all", pageSize: 2000 });
+  const products: Product[] = prodData.products;
   const inventory: InventoryUnit[] = isClient() ? getStored(KEY_INVENTORY, memInventory) : memInventory;
   const bookings: Booking[] = isClient() ? getStored(KEY_BOOKINGS, memBookings) : memBookings;
   const payments: Payment[] = isClient() ? getStored(KEY_PAYMENTS, memPayments) : memPayments;
@@ -1705,8 +1957,13 @@ export async function getDashboardStats() {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 8);
 
-  // Operational Agenda for Makassar Boutique (Pickups, Returns, and Overdues Today)
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // Operational Agenda for Makassar Boutique (Pickups, Returns, and Overdues Today in WITA / Asia/Makassar)
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Makassar",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
   const pickupsToday = bookings.filter(
     (b) => b.startDate === todayStr && b.bookingStatus !== "cancelled" && b.bookingStatus !== "completed"
   );

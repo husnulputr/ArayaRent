@@ -27,13 +27,27 @@ export default function ProductGrid({
   onOpenQuickView,
   onClearSearch,
 }: ProductGridProps) {
-  const filterTabs = [
-    { label: "Semua", value: "all" },
-    { label: "Baju Bodo", value: "baju-bodo" },
-    { label: "Jas Tutup Bugis", value: "jas-tutup" },
-    { label: "Gaun Pesta", value: "gaun-pesta" },
-    { label: "Jas Modern", value: "jas-modern" },
-  ];
+  const filterTabs = useMemo(() => {
+    const baseTabs = [
+      { label: "Semua", value: "all" },
+      { label: "Baju Bodo", value: "baju-bodo" },
+      { label: "Jas Tutup Bugis", value: "jas-tutup" },
+      { label: "Gaun Pesta", value: "gaun-pesta" },
+      { label: "Jas Modern", value: "jas-modern" },
+    ];
+    const seen = new Set(baseTabs.map((t) => t.value));
+
+    for (const p of products) {
+      const slug = p.categorySlug?.trim();
+      const label = p.category?.trim();
+      if (slug && label && !seen.has(slug)) {
+        seen.add(slug);
+        baseTabs.push({ label, value: slug });
+      }
+    }
+
+    return baseTabs;
+  }, [products]);
 
   // Date and Size Availability Filter state
   const [minDate, setMinDate] = useState<string>("");
