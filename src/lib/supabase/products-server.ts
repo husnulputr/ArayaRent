@@ -228,13 +228,20 @@ export async function getServerProducts(options?: {
       return baseProducts;
     }
 
-    const { data, error } = await supabase
+    const supabaseQuery = supabase
       .from("products")
       .select("*, categories(id, name, slug), product_images(image_url, display_order)")
       .order("created_at", { ascending: false });
 
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const dbProducts = data.map(mapSupabaseRowToProduct);
+    const result: any = await Promise.race([
+      supabaseQuery,
+      new Promise((resolve) =>
+        setTimeout(() => resolve({ data: null, error: { message: "timeout" } }), 3500)
+      ),
+    ]);
+
+    if (!result?.error && Array.isArray(result?.data) && result.data.length > 0) {
+      const dbProducts = result.data.map(mapSupabaseRowToProduct);
       const merged = mergeProductLists(dbProducts, baseProducts);
       runtimeProductsCache = merged;
       return merged;

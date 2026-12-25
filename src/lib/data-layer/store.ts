@@ -225,9 +225,12 @@ export async function getProducts(options?: {
 
   // Real-time synchronization: pull authoritative catalog from /api/products (all statuses)
   if (isClient()) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
       const res = await fetch(`/api/products?publicationStatus=all&_t=${Date.now()}`, {
         cache: "no-store",
+        signal: controller.signal,
       });
       if (res.ok) {
         const data = await res.json();
@@ -250,7 +253,9 @@ export async function getProducts(options?: {
         }
       }
     } catch {
-      // Offline fallback to local storage
+      // Offline / slow-network fallback to local storage
+    } finally {
+      clearTimeout(timer);
     }
   }
 

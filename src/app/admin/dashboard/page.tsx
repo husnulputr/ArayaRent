@@ -86,6 +86,35 @@ export default function AdminDashboardPage() {
           second: "2-digit",
         }) + " WITA"
       );
+    } catch (err) {
+      console.error("[AdminDashboardPage] Failed to load stats:", err);
+      setStats((prev: any) =>
+        prev || {
+          totalProducts: 0,
+          publishedProducts: 0,
+          draftProducts: 0,
+          totalUnits: 0,
+          availableUnits: 0,
+          reservedUnits: 0,
+          rentedUnits: 0,
+          maintenanceUnits: 0,
+          activeBookings: 0,
+          pendingPayments: 0,
+          completedRentals: 0,
+          verifiedRevenue: 0,
+          pureRentalRevenue: 0,
+          securityDepositHeld: 0,
+          unpaidBalanceTotal: 0,
+          totalCashIn: 0,
+          topProducts: [],
+          recentBookings: [],
+          pickupsToday: [],
+          returnsToday: [],
+          returnsOverdue: [],
+          pendingVerifications: [],
+          monthlyTrend: [],
+        }
+      );
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);

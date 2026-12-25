@@ -14,6 +14,20 @@ export interface AdminSession {
 
 const SESSION_KEY = "arayarent_admin_session";
 
+export function setAdminTokenCookie(maxAgeSeconds: number = 86400) {
+  if (typeof window === "undefined") return;
+  const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `arayarent_admin_token=verified; path=/; max-age=${maxAgeSeconds}; SameSite=Lax${secureFlag}`;
+}
+
+export function clearAdminCookies() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SESSION_KEY);
+  const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `arayarent_admin_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureFlag}`;
+}
+
 export async function loginAdmin(
   email: string,
   pass: string,
@@ -95,10 +109,7 @@ export async function loginAdmin(
     if (typeof window !== "undefined") {
       const storage = rememberMe ? localStorage : sessionStorage;
       storage.setItem(SESSION_KEY, JSON.stringify(session));
-      // Set cookie for route protection
-      document.cookie = `arayarent_admin_token=${authData.session?.access_token || "live"}; path=/; max-age=${
-        rememberMe ? 86400 * 7 : 86400
-      }; SameSite=Lax`;
+      setAdminTokenCookie(rememberMe ? 86400 * 7 : 86400);
     }
 
     return { success: true, session };
@@ -120,9 +131,7 @@ export async function loginAdmin(
       if (typeof window !== "undefined") {
         const storage = rememberMe ? localStorage : sessionStorage;
         storage.setItem(SESSION_KEY, JSON.stringify(session));
-        document.cookie = `arayarent_admin_token=standalone-demo; path=/; max-age=${
-          rememberMe ? 86400 * 7 : 86400
-        }; SameSite=Lax`;
+        setAdminTokenCookie(rememberMe ? 86400 * 7 : 86400);
       }
 
       return { success: true, session };
@@ -171,10 +180,7 @@ export async function logoutAdmin(): Promise<void> {
     // Ensure local session cleanup and redirect always complete even on network failure
   } finally {
     if (typeof window !== "undefined") {
-      sessionStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(SESSION_KEY);
-      document.cookie =
-        "arayarent_admin_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+      clearAdminCookies();
       window.location.replace("/admin/login");
     }
   }

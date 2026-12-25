@@ -1,15 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
-import { getAdminSession } from "@/lib/permissions/auth";
+import { clearAdminCookies, getAdminSession } from "@/lib/permissions/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 function AdminShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -19,6 +18,8 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const [isAuthorized, setIsAuthorized] = useState<boolean>(isLoginPage);
 
   useEffect(() => {
+    let isMounted = true;
+
     if (isLoginPage) {
       setIsAuthorized(true);
       return;
@@ -30,44 +31,64 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Periksa sesi langsung ke Supabase jika sessionStorage kosong (misal buka tab baru / refresh)
+    const redirectToLogin = () => {
+      clearAdminCookies();
+      if (isMounted) setIsAuthorized(false);
+      window.location.replace("/admin/login");
+    };
+
+    const restoreSessionAndAuthorize = (user: any) => {
+      const restoredSession = {
+        isAuthenticated: true,
+        user: {
+          id: user.id,
+          email: user.email || "admin@arayarent.id",
+          name: user.user_metadata?.full_name || "Admin Araya",
+          role: "admin",
+        },
+        mode: "live" as const,
+      };
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("arayarent_admin_session", JSON.stringify(restoredSession));
+      }
+      if (isMounted) setIsAuthorized(true);
+    };
+
+    // Periksa sesi langsung ke Supabase (cek local session cookie terlebih dahulu agar instan)
     const supabase = getSupabaseBrowserClient();
-    if (supabase) {
-      supabase.auth
-        .getUser()
-        .then((res: any) => {
-          const user = res?.data?.user;
-          const error = res?.error;
-          if (user && !error) {
-            // Pulihkan sesi ke sessionStorage agar komponen anak (Header/Sidebar) sinkron
-            const restoredSession = {
-              isAuthenticated: true,
-              user: {
-                id: user.id,
-                email: user.email || "admin@arayarent.id",
-                name: user.user_metadata?.full_name || "Admin Araya",
-                role: "admin",
-              },
-              mode: "live" as const,
-            };
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem("arayarent_admin_session", JSON.stringify(restoredSession));
-            }
-            setIsAuthorized(true);
-          } else {
-            setIsAuthorized(false);
-            router.push("/admin/login");
-          }
-        })
-        .catch(() => {
-          setIsAuthorized(false);
-          router.push("/admin/login");
-        });
-    } else {
-      setIsAuthorized(false);
-      router.push("/admin/login");
+    if (!supabase) {
+      redirectToLogin();
+      return;
     }
-  }, [pathname, isLoginPage, router]);
+
+    (async () => {
+      try {
+        const sessionRes: any = await supabase.auth.getSession();
+        const sessionUser = sessionRes?.data?.session?.user;
+        if (sessionUser) {
+          restoreSessionAndAuthorize(sessionUser);
+          return;
+        }
+
+        const userRes: any = await Promise.race([
+          supabase.auth.getUser(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000)),
+        ]);
+        const user = userRes?.data?.user;
+        if (user && !userRes?.error) {
+          restoreSessionAndAuthorize(user);
+        } else {
+          redirectToLogin();
+        }
+      } catch {
+        redirectToLogin();
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [pathname, isLoginPage]);
 
   // Jika di halaman login, tampilkan halaman auth murni tanpa sidebar & shell
   if (isLoginPage) {
