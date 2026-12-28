@@ -13,7 +13,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const isLoginPage = pathname === "/admin/login";
+  const isLoginPage = pathname === "/admin/login" || pathname === "/admin/reset-password";
 
   const [isAuthorized, setIsAuthorized] = useState<boolean>(isLoginPage);
 
@@ -98,7 +98,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   // Render layout dan children selalu agar segmen rute tidak di-drop saat validasi Next.js,
   // sambil menutup layar dengan overlay verifikasi hingga status otorisasi dikonfirmasi.
   return (
-    <div className="min-h-screen flex bg-[#FFFCF7] text-[#292526] relative">
+    <div className="min-h-screen flex bg-[#FFFCF7] text-[#292526] relative overflow-x-hidden">
       {!isAuthorized && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#FFFCF7]">
           <div className="flex flex-col items-center gap-3">
@@ -121,7 +121,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader onOpenMobileSidebar={() => setIsMobileOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 min-w-0 overflow-x-hidden">
           {children}
         </main>
       </div>

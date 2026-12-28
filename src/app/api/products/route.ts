@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   deleteServerProduct,
+  deleteServerProductsBulk,
   getServerProducts,
   updateServerProduct,
   upsertServerProducts,
 } from "@/lib/supabase/products-server";
+
+function revalidateCatalogPages() {
+  try {
+    revalidateTag("products", "max");
+    revalidatePath("/");
+  } catch {
+    // Non-fatal in environments without cache store
+  }
+}
 
 /**
  * GET /api/products
@@ -85,6 +96,7 @@ export async function POST(req: NextRequest) {
 
     if (Array.isArray(body.products)) {
       const result = await upsertServerProducts(body.products);
+      revalidateCatalogPages();
       return NextResponse.json({
         success: true,
         products: result.products,
@@ -95,6 +107,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await upsertServerProducts([body]);
+    revalidateCatalogPages();
     return NextResponse.json({
       success: true,
       product: result.products[0],
@@ -129,6 +142,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ success: false, error: result.error }, { status: 404 });
     }
 
+    revalidateCatalogPages();
     return NextResponse.json({
       success: true,
       product: result.product,
@@ -145,12 +159,41 @@ export async function PUT(req: NextRequest) {
 
 /**
  * DELETE /api/products
- * Deletes a product from Supabase + server disk/cache
+ * Deletes a single product (?id=...) or batch of products (body: { ids: string[] } or ?ids=a,b,c)
  */
 export async function DELETE(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
+    const idsParam = searchParams.get("ids");
+
+    let bulkIds: string[] = [];
+    if (idsParam) {
+      bulkIds = idsParam.split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (!id) {
+      try {
+        const body = await req.json();
+        if (Array.isArray(body?.ids)) {
+          bulkIds = body.ids.map((s: unknown) => String(s).trim()).filter(Boolean);
+        }
+      } catch {
+        // No JSON body provided
+      }
+    }
+
+    if (bulkIds.length > 0) {
+      const result = await deleteServerProductsBulk(bulkIds);
+      if (!result.success) {
+        return NextResponse.json({ success: false, error: result.error }, { status: 404 });
+      }
+      revalidateCatalogPages();
+      return NextResponse.json({
+        success: true,
+        deletedIds: result.deletedIds,
+        deletedCount: result.deletedIds.length,
+        timestamp: Date.now(),
+      });
+    }
 
     if (!id) {
       return NextResponse.json({ success: false, error: "ID produk wajib diisi." }, { status: 400 });
@@ -161,6 +204,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ success: false, error: result.error }, { status: 404 });
     }
 
+    revalidateCatalogPages();
     return NextResponse.json({
       success: true,
       deletedId: id,

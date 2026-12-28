@@ -94,8 +94,8 @@ export default function BrandLogo({
     const adminContent = (
       <div className={`group inline-flex items-center gap-2.5 min-w-0 ${className}`}>
         <div className="relative shrink-0">
-          {renderEmblem(size || 32)}
-          <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#3E1D36]" />
+          {renderEmblem(size || 28)}
+          <span className="absolute -bottom-0.5 right-0 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#3E1D36]" />
         </div>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5">

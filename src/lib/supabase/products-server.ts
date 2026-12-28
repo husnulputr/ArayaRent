@@ -515,3 +515,50 @@ export async function deleteServerProduct(id: string): Promise<{ success: boolea
 
   return { success: true };
 }
+
+export async function deleteServerProductsBulk(
+  ids: string[]
+): Promise<{ success: boolean; deletedIds: string[]; error?: string }> {
+  const requested = new Set(ids.map((id) => id.trim()).filter(Boolean));
+  if (requested.size === 0) {
+    return { success: false, deletedIds: [], error: "Daftar ID produk kosong." };
+  }
+
+  const existingList = await getServerProducts();
+  const targets = existingList.filter((p) => requested.has(p.id) || (p.sku && requested.has(p.sku)));
+  if (targets.length === 0) {
+    return { success: false, deletedIds: [], error: "Produk terpilih tidak ditemukan." };
+  }
+
+  const targetIdSet = new Set(targets.map((t) => t.id));
+  for (const id of targetIdSet) {
+    deletedProductIds.add(id);
+  }
+
+  const filtered = existingList.filter((p) => !targetIdSet.has(p.id));
+  runtimeProductsCache = filtered;
+  saveProductsToDisk(filtered);
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await getWriteSupabaseClient();
+      if (supabase) {
+        const uuidIds = targets.map((t) => t.id).filter((id) => UUID_REGEX.test(id));
+        const nonUuidSkus = targets
+          .filter((t) => !UUID_REGEX.test(t.id) && t.sku)
+          .map((t) => t.sku as string);
+
+        if (uuidIds.length > 0) {
+          await supabase.from("products").delete().in("id", uuidIds);
+        }
+        if (nonUuidSkus.length > 0) {
+          await supabase.from("products").delete().in("sku", nonUuidSkus);
+        }
+      }
+    } catch (err) {
+      console.warn("[deleteServerProductsBulk] Supabase batch delete warning:", err);
+    }
+  }
+
+  return { success: true, deletedIds: Array.from(targetIdSet) };
+}

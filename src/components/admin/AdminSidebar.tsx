@@ -71,7 +71,7 @@ export default function AdminSidebar({
       />
 
       {/* Brand Header */}
-      <div className="h-18 px-4 border-b border-white/10 flex items-center justify-between shrink-0 overflow-hidden relative z-10">
+      <div className="h-16 sm:h-18 px-4 border-b border-white/10 flex items-center justify-between shrink-0 overflow-hidden relative z-10">
         {!isCollapsed ? (
           <div className="flex items-center min-w-0 pr-1">
             <BrandLogo variant="admin" theme="dark" href="/admin/dashboard" showSubtitle={false} />

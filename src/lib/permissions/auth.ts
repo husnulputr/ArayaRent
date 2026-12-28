@@ -41,13 +41,41 @@ export async function loginAdmin(
       return { success: false, error: "Koneksi Supabase gagal diinisialisasi." };
     }
 
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password: pass,
-    });
+    let authData: any = null;
+    let authError: any = null;
 
-    if (authError || !authData.user) {
-      return { success: false, error: authError?.message || "Email atau kata sandi tidak valid." };
+    try {
+      const signInRes = await supabase.auth.signInWithPassword({
+        email,
+        password: pass,
+      });
+      authData = signInRes.data;
+      authError = signInRes.error;
+    } catch (err: any) {
+      const rawMsg = err?.message || "";
+      if (rawMsg.toLowerCase().includes("failed to fetch") || rawMsg.toLowerCase().includes("fetch")) {
+        return {
+          success: false,
+          error:
+            "Gagal terhubung ke server Supabase Auth (Failed to fetch). Proyek Supabase pada konfigurasi NEXT_PUBLIC_SUPABASE_URL kemungkinan telah dihapus, di-pause, atau URL salah. Periksa Supabase Dashboard & Environment Variables di Vercel.",
+        };
+      }
+      return {
+        success: false,
+        error: rawMsg || "Gagal menghubungi server autentikasi Supabase.",
+      };
+    }
+
+    if (authError || !authData?.user) {
+      const errMsg = authError?.message || "";
+      if (errMsg.toLowerCase().includes("failed to fetch")) {
+        return {
+          success: false,
+          error:
+            "Gagal terhubung ke server Supabase Auth (Failed to fetch). Proyek Supabase pada NEXT_PUBLIC_SUPABASE_URL tidak dapat dijangkau (kemungkinan dihapus/di-pause).",
+        };
+      }
+      return { success: false, error: errMsg || "Email atau kata sandi tidak valid." };
     }
 
     // Server-side database profile role verification
@@ -183,5 +211,167 @@ export async function logoutAdmin(): Promise<void> {
       clearAdminCookies();
       window.location.replace("/admin/login");
     }
+  }
+}
+
+export async function changeAdminPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!currentPassword || !currentPassword.trim()) {
+    return { success: false, error: "Kata sandi saat ini wajib diisi." };
+  }
+  if (!newPassword || newPassword.length < 6) {
+    return { success: false, error: "Kata sandi baru minimal 6 karakter." };
+  }
+  if (currentPassword === newPassword) {
+    return { success: false, error: "Kata sandi baru harus berbeda dari kata sandi saat ini." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error:
+        "Fitur ganti kata sandi memerlukan koneksi Supabase Auth aktif (NEXT_PUBLIC_SUPABASE_URL & KEY).",
+    };
+  }
+
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) {
+    return { success: false, error: "Koneksi Supabase gagal diinisialisasi." };
+  }
+
+  try {
+    const sessionEmail = getAdminSession()?.user?.email;
+    const { data: userRes } = await supabase.auth.getUser();
+    const targetEmail = userRes?.user?.email || sessionEmail;
+
+    if (!targetEmail) {
+      return {
+        success: false,
+        error: "Sesi akun tidak ditemukan. Silakan logout lalu login ulang terlebih dahulu.",
+      };
+    }
+
+    // Re-authenticate with current password before updating
+    const { error: verifyErr } = await supabase.auth.signInWithPassword({
+      email: targetEmail,
+      password: currentPassword,
+    });
+
+    if (verifyErr) {
+      const msg = (verifyErr.message || "").toLowerCase();
+      if (msg.includes("invalid login") || msg.includes("credentials")) {
+        return { success: false, error: "Kata sandi saat ini salah." };
+      }
+      if (msg.includes("failed to fetch")) {
+        return {
+          success: false,
+          error: "Gagal terhubung ke server Supabase Auth. Periksa koneksi atau status proyek Supabase.",
+        };
+      }
+      return { success: false, error: verifyErr.message || "Verifikasi kata sandi saat ini gagal." };
+    }
+
+    const { error: updateErr } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (updateErr) {
+      return {
+        success: false,
+        error: updateErr.message || "Gagal memperbarui kata sandi baru.",
+      };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    const msg = (err?.message || "").toLowerCase();
+    if (msg.includes("failed to fetch")) {
+      return {
+        success: false,
+        error: "Gagal terhubung ke server Supabase Auth (Failed to fetch).",
+      };
+    }
+    return {
+      success: false,
+      error: err?.message || "Terjadi kesalahan saat mengubah kata sandi.",
+    };
+  }
+}
+
+export async function requestAdminPasswordReset(
+  email: string
+): Promise<{ success: boolean; error?: string }> {
+  const cleanEmail = email.trim();
+  if (!cleanEmail) {
+    return { success: false, error: "Masukkan alamat email administrator terlebih dahulu." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: "Reset kata sandi via email hanya tersedia saat Supabase Auth aktif.",
+    };
+  }
+
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) {
+    return { success: false, error: "Koneksi Supabase gagal diinisialisasi." };
+  }
+
+  try {
+    const redirectTo =
+      typeof window !== "undefined" ? `${window.location.origin}/admin/reset-password` : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo,
+    });
+
+    if (error) {
+      return { success: false, error: error.message || "Gagal mengirim email reset kata sandi." };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    const msg = (err?.message || "").toLowerCase();
+    if (msg.includes("failed to fetch")) {
+      return {
+        success: false,
+        error: "Gagal terhubung ke server Supabase Auth (Failed to fetch).",
+      };
+    }
+    return { success: false, error: err?.message || "Gagal mengirim permintaan reset." };
+  }
+}
+
+export async function completeAdminPasswordReset(
+  newPassword: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!newPassword || newPassword.length < 6) {
+    return { success: false, error: "Kata sandi baru minimal 6 karakter." };
+  }
+
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) {
+    return { success: false, error: "Konfigurasi Supabase belum aktif." };
+  }
+
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (error) {
+      return {
+        success: false,
+        error:
+          error.message ||
+          "Gagal memperbarui kata sandi. Pastikan Anda membuka tautan reset terbaru dari email.",
+      };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || "Gagal memperbarui kata sandi." };
   }
 }

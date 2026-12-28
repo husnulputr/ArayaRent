@@ -781,6 +781,118 @@ export async function deleteProduct(id: string): Promise<{ success: boolean; err
   return { success: true };
 }
 
+export async function deleteProductsBulk(ids: string[]): Promise<{
+  success: boolean;
+  deletedIds: string[];
+  blockedNames: string[];
+  error?: string;
+}> {
+  initLocalStorage();
+  const uniqueIds = Array.from(new Set(ids.map((id) => id.trim()).filter(Boolean)));
+  if (uniqueIds.length === 0) {
+    return { success: false, deletedIds: [], blockedNames: [], error: "Tidak ada produk yang dipilih." };
+  }
+
+  const bookings: Booking[] = isClient() ? getStored(KEY_BOOKINGS, memBookings) : memBookings;
+  const list: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
+
+  const bookedProductIds = new Set<string>();
+  for (const b of bookings) {
+    for (const item of b.items || []) {
+      if (item.productId) bookedProductIds.add(item.productId);
+    }
+  }
+
+  const eligibleIds: string[] = [];
+  const blockedNames: string[] = [];
+
+  for (const id of uniqueIds) {
+    if (bookedProductIds.has(id)) {
+      const found = list.find((p) => p.id === id);
+      blockedNames.push(found?.name || id);
+    } else {
+      eligibleIds.push(id);
+    }
+  }
+
+  if (eligibleIds.length === 0) {
+    return {
+      success: false,
+      deletedIds: [],
+      blockedNames,
+      error:
+        "Semua produk yang dipilih memiliki riwayat booking/transaksi rental sehingga tidak dapat dihapus permanen. Gunakan fitur Arsipkan agar riwayat tetap aman.",
+    };
+  }
+
+  const eligibleSet = new Set(eligibleIds);
+  const nextList = list.filter((p) => !eligibleSet.has(p.id));
+  setStored(KEY_PRODUCTS, nextList);
+  memProducts = nextList;
+
+  if (isClient()) {
+    try {
+      await fetch("/api/products", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: eligibleIds }),
+      });
+    } catch {}
+    broadcastCatalogUpdate({ id: eligibleIds[0], action: "delete" });
+  }
+
+  return {
+    success: true,
+    deletedIds: eligibleIds,
+    blockedNames,
+  };
+}
+
+export async function archiveProductsBulk(ids: string[]): Promise<{
+  success: boolean;
+  archivedCount: number;
+  error?: string;
+}> {
+  initLocalStorage();
+  const targetSet = new Set(ids.map((id) => id.trim()).filter(Boolean));
+  if (targetSet.size === 0) {
+    return { success: false, archivedCount: 0, error: "Tidak ada produk yang dipilih." };
+  }
+
+  const list: Product[] = isClient() ? getStored(KEY_PRODUCTS, memProducts) : memProducts;
+  const now = new Date().toISOString();
+  const updatedItems: Product[] = [];
+
+  const nextList = list.map((p) => {
+    if (!targetSet.has(p.id)) return p;
+    const updated: Product = { ...p, publicationStatus: "archived", updatedAt: now };
+    updatedItems.push(updated);
+    return updated;
+  });
+
+  if (updatedItems.length === 0) {
+    return { success: false, archivedCount: 0, error: "Produk terpilih tidak ditemukan." };
+  }
+
+  setStored(KEY_PRODUCTS, nextList);
+  memProducts = nextList;
+
+  if (isClient()) {
+    try {
+      await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ products: updatedItems }),
+      });
+    } catch (e) {
+      console.warn("Failed to sync bulk archive to server:", e);
+    }
+    broadcastCatalogUpdate({ id: updatedItems[0].id, action: "update" });
+  }
+
+  return { success: true, archivedCount: updatedItems.length };
+}
+
 export async function duplicateProduct(id: string): Promise<{ success: boolean; product?: Product; error?: string }> {
   const original = await getProductById(id);
   if (!original) {

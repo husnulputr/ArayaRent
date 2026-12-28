@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, LoginFormValues } from "@/lib/validations/common";
-import { loginAdmin } from "@/lib/permissions/auth";
+import { loginAdmin, requestAdminPasswordReset } from "@/lib/permissions/auth";
 import { getDataSourceStatus } from "@/lib/data-layer/store";
-import { Eye, EyeOff, Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
 
@@ -17,6 +17,10 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showForgotBox, setShowForgotBox] = useState(false);
+  const [resetEmail, setResetEmail] = useState("admin@arayarent.id");
+  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [resetFeedback, setResetFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const dbStatus = getDataSourceStatus();
 
@@ -48,6 +52,27 @@ export default function AdminLoginPage() {
       setErrorMessage(err.message || "Terjadi kesalahan saat memproses login.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSendResetEmail = async () => {
+    setResetFeedback(null);
+    setIsSendingReset(true);
+    try {
+      const res = await requestAdminPasswordReset(resetEmail);
+      if (res.success) {
+        setResetFeedback({
+          type: "success",
+          message: `Tautan ubah kata sandi telah dikirim ke ${resetEmail}. Periksa kotak masuk/spam email Anda.`,
+        });
+      } else {
+        setResetFeedback({
+          type: "error",
+          message: res.error || "Gagal mengirim tautan reset kata sandi.",
+        });
+      }
+    } finally {
+      setIsSendingReset(false);
     }
   };
 
@@ -164,8 +189,58 @@ export default function AdminLoginPage() {
                 />
                 <span>Ingat sesi ini</span>
               </label>
-              <span className="text-[11px] text-gold font-medium">Akses Terlindungi</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForgotBox(!showForgotBox);
+                  setResetFeedback(null);
+                }}
+                className="text-[11px] text-[#5A294F] hover:underline font-semibold cursor-pointer"
+              >
+                Lupa / ganti kata sandi?
+              </button>
             </div>
+
+            {showForgotBox && (
+              <div className="p-3.5 rounded-2xl bg-[#FFFCF7] border border-[#DED8D2] space-y-2.5 text-xs">
+                <p className="text-[11px] text-[#766F70] leading-relaxed">
+                  Masukkan email admin terdaftar untuk menerima tautan ubah kata sandi via email.
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    placeholder="admin@arayarent.id"
+                    className="flex-1 px-3 py-2 rounded-xl border border-[#DED8D2] focus:border-[#5A294F] focus:outline-hidden text-xs bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSendResetEmail}
+                    disabled={isSendingReset}
+                    className="px-3.5 py-2 rounded-xl bg-[#5A294F] hover:bg-[#3E1D36] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  >
+                    {isSendingReset ? "Mengirim..." : "Kirim Link"}
+                  </button>
+                </div>
+                {resetFeedback && (
+                  <div
+                    className={`p-2.5 rounded-xl text-[11px] flex items-start gap-2 border ${
+                      resetFeedback.type === "success"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                        : "bg-red-50 border-red-200 text-red-800"
+                    }`}
+                  >
+                    {resetFeedback.type === "success" ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" />
+                    )}
+                    <span>{resetFeedback.message}</span>
+                  </div>
+                )}
+              </div>
+            )}
 
             <button
               type="submit"

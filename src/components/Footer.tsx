@@ -157,13 +157,13 @@ export default function Footer() {
                 </button>
               </li>
               <li className="pt-1">
-                <Link
+                <a
                   href="/admin/login"
-                  className="inline-flex items-center gap-1.5 text-[11px] text-gold hover:text-[#FFFCF7] font-medium px-2.5 py-1 rounded-md bg-[#5A294F]/40 border border-gold/30 hover:border-gold transition-all"
+                  className="relative z-20 inline-flex items-center gap-1.5 text-[11px] text-gold hover:text-[#FFFCF7] font-medium px-2.5 py-1 rounded-md bg-[#5A294F]/40 border border-gold/30 hover:border-gold transition-all cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3 text-gold" />
-                  <span>Portal Kasir & Admin</span>
-                </Link>
+                  <span>Portal Kasir &amp; Admin</span>
+                </a>
               </li>
             </ul>
           </div>

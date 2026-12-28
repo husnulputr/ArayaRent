@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   CalendarCheck,
   ChevronDown,
+  KeyRound,
 } from "lucide-react";
 import AdminBreadcrumbs from "./AdminBreadcrumbs";
 import LogoutConfirmModal from "./LogoutConfirmModal";
@@ -71,29 +72,29 @@ export default function AdminHeader({ onOpenMobileSidebar }: AdminHeaderProps) {
   });
 
   return (
-    <header className="h-18 bg-white/95 backdrop-blur-md border-b border-[#E8E2DA] px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 transition-all">
-      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+    <header className="h-16 sm:h-18 bg-white/95 backdrop-blur-md border-b border-[#E8E2DA] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sticky top-0 z-20 transition-all">
+      <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
         {/* Mobile menu trigger */}
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="md:hidden p-2 rounded-xl border border-[#DED8D2] text-[#292526] hover:bg-[#F7F5F0] transition cursor-pointer"
+          className="md:hidden p-2 rounded-xl border border-[#DED8D2] text-[#292526] hover:bg-[#F7F5F0] transition cursor-pointer shrink-0"
           aria-label="Buka menu navigasi"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* Breadcrumb Navigation */}
-        <div className="min-w-0">
+        <div className="min-w-0 truncate">
           <AdminBreadcrumbs />
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Database Status Indicator */}
         {dbStatus && (
           <div
-            className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border shadow-2xs transition-all ${
+            className={`hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border shadow-2xs transition-all ${
               dbStatus.isLiveSupabase
                 ? "bg-emerald-50/80 text-emerald-900 border-emerald-200"
                 : "bg-amber-50/80 text-amber-900 border-amber-200"
@@ -213,6 +214,14 @@ export default function AdminHeader({ onOpenMobileSidebar }: AdminHeaderProps) {
                   >
                     <ShieldCheck className="w-4 h-4 text-[#5A294F]" />
                     <span>Pengaturan Sistem</span>
+                  </Link>
+                  <Link
+                    href="/admin/settings?tab=account"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#292526] hover:bg-[#F7F5F0] rounded-xl transition"
+                  >
+                    <KeyRound className="w-4 h-4 text-gold" />
+                    <span>Ganti Kata Sandi</span>
                   </Link>
                   <a
                     href="/"

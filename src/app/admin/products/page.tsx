@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Image as ImageIcon,
+  X,
 } from "lucide-react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
@@ -29,7 +30,9 @@ import {
   getProducts,
   getCategories,
   archiveProduct,
+  archiveProductsBulk,
   deleteProduct,
+  deleteProductsBulk,
   duplicateProduct,
 } from "@/lib/data-layer/store";
 import { useRealtimeSync } from "@/lib/data-layer/useRealtimeSync";
@@ -51,11 +54,18 @@ export default function AdminProductsPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  // Bulk selection states
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+  const [isSelectingAllFiltered, setIsSelectingAllFiltered] = useState(false);
+  const selectAllCheckboxRef = React.useRef<HTMLInputElement | null>(null);
+
   // Modals
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean;
-    type: "archive" | "delete" | "duplicate";
+    type: "archive" | "delete" | "duplicate" | "bulk-delete" | "bulk-archive";
     product: Product | null;
   }>({ isOpen: false, type: "archive", product: null });
 
@@ -97,12 +107,85 @@ export default function AdminProductsPage() {
     fetchProducts();
   }, [search, selectedCategory, selectedStatus, sortOption, page, pageSize]);
 
+  // Clear selection when search/filter criteria change
+  useEffect(() => {
+    setSelectedIds(new Set());
+    setLastSelectedIndex(null);
+  }, [search, selectedCategory, selectedStatus]);
+
+  const visibleIds = products.map((p) => p.id);
+  const selectedVisibleCount = visibleIds.filter((id) => selectedIds.has(id)).length;
+  const allVisibleSelected = products.length > 0 && selectedVisibleCount === products.length;
+  const someVisibleSelected = selectedVisibleCount > 0 && !allVisibleSelected;
+
+  useEffect(() => {
+    if (selectAllCheckboxRef.current) {
+      selectAllCheckboxRef.current.indeterminate = someVisibleSelected;
+    }
+  }, [someVisibleSelected]);
+
   const handleResetFilters = () => {
     setSearch("");
     setSelectedCategory("all");
     setSelectedStatus("all");
     setSortOption("date_desc");
     setPage(1);
+    setSelectedIds(new Set());
+    setLastSelectedIndex(null);
+  };
+
+  const toggleSelectAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        visibleIds.forEach((id) => next.delete(id));
+      } else {
+        visibleIds.forEach((id) => next.add(id));
+      }
+      return next;
+    });
+    setLastSelectedIndex(null);
+  };
+
+  const toggleSelectRow = (id: string, rowIndex: number, shiftKey: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (shiftKey && lastSelectedIndex !== null && lastSelectedIndex !== rowIndex) {
+        const start = Math.min(lastSelectedIndex, rowIndex);
+        const end = Math.max(lastSelectedIndex, rowIndex);
+        const shouldSelect = !prev.has(id);
+        for (let i = start; i <= end; i++) {
+          const targetId = products[i]?.id;
+          if (!targetId) continue;
+          if (shouldSelect) next.add(targetId);
+          else next.delete(targetId);
+        }
+      } else {
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
+    setLastSelectedIndex(rowIndex);
+  };
+
+  const handleSelectAllFiltered = async () => {
+    setIsSelectingAllFiltered(true);
+    try {
+      const res = await getProducts({
+        search,
+        categorySlug: selectedCategory,
+        publicationStatus: selectedStatus,
+        sort: sortOption,
+        page: 1,
+        pageSize: Math.max(totalCount, 5000),
+      });
+      setSelectedIds(new Set(res.products.map((p) => p.id)));
+    } catch (err) {
+      console.error("Failed to select all filtered products:", err);
+    } finally {
+      setIsSelectingAllFiltered(false);
+    }
   };
 
   // CSV Export with UTF-8 BOM
@@ -164,13 +247,80 @@ export default function AdminProductsPage() {
 
   const handleDelete = async () => {
     if (!confirmDialog.product) return;
-    const res = await deleteProduct(confirmDialog.product.id);
+    const deletedId = confirmDialog.product.id;
+    const res = await deleteProduct(deletedId);
     setConfirmDialog({ isOpen: false, type: "delete", product: null });
     if (res.success) {
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(deletedId);
+        return next;
+      });
       setAlertFeedback({ type: "success", message: "Produk berhasil dihapus dari katalog." });
       fetchProducts();
     } else {
       setAlertFeedback({ type: "error", message: res.error || "Gagal menghapus produk." });
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+
+    setIsBulkProcessing(true);
+    try {
+      const res = await deleteProductsBulk(ids);
+      setConfirmDialog({ isOpen: false, type: "bulk-delete", product: null });
+
+      if (res.success) {
+        const remaining = new Set(selectedIds);
+        res.deletedIds.forEach((id) => remaining.delete(id));
+        setSelectedIds(remaining);
+
+        const blockedNote =
+          res.blockedNames.length > 0
+            ? ` (${res.blockedNames.length} produk dilewati karena memiliki riwayat booking.)`
+            : "";
+
+        setAlertFeedback({
+          type: "success",
+          message: `${res.deletedIds.length} produk berhasil dihapus permanen dari katalog.${blockedNote}`,
+        });
+        await fetchProducts();
+      } else {
+        setAlertFeedback({
+          type: "error",
+          message: res.error || "Gagal menghapus produk terpilih.",
+        });
+      }
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const handleBulkArchive = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+
+    setIsBulkProcessing(true);
+    try {
+      const res = await archiveProductsBulk(ids);
+      setConfirmDialog({ isOpen: false, type: "bulk-archive", product: null });
+      if (res.success) {
+        setSelectedIds(new Set());
+        setAlertFeedback({
+          type: "success",
+          message: `${res.archivedCount} produk berhasil diarsipkan.`,
+        });
+        await fetchProducts();
+      } else {
+        setAlertFeedback({
+          type: "error",
+          message: res.error || "Gagal mengarsipkan produk terpilih.",
+        });
+      }
+    } finally {
+      setIsBulkProcessing(false);
     }
   };
 
@@ -357,6 +507,65 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
+      {/* Bulk Action Bar (appears when rows are selected) */}
+      {selectedIds.size > 0 && (
+        <div className="bg-[#3E1D36] text-[#FFFCF7] px-4 py-3 rounded-2xl shadow-md border border-[#5A294F] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-20 z-10">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-gold text-[#292526] font-bold">
+              {selectedIds.size} dipilih
+            </span>
+            <span className="text-white/85">
+              Anda dapat menghapus atau mengarsipkan produk terpilih sekaligus.
+            </span>
+            {allVisibleSelected && totalCount > selectedIds.size && (
+              <button
+                type="button"
+                onClick={handleSelectAllFiltered}
+                disabled={isSelectingAllFiltered}
+                className="text-gold hover:underline font-bold cursor-pointer disabled:opacity-60"
+              >
+                {isSelectingAllFiltered
+                  ? "Memilih semua..."
+                  : `Pilih semua ${totalCount} produk hasil filter`}
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Batal</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setConfirmDialog({ isOpen: true, type: "bulk-archive", product: null })
+              }
+              className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-amber-100 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <Archive className="w-3.5 h-3.5" />
+              <span>Arsipkan ({selectedIds.size})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setConfirmDialog({ isOpen: true, type: "bulk-delete", product: null })
+              }
+              className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Hapus Terpilih ({selectedIds.size})</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Product Table */}
       <div className="bg-white rounded-3xl border border-[#DED8D2] shadow-xs overflow-hidden">
         {isLoading ? (
@@ -376,7 +585,18 @@ export default function AdminProductsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F7F5F0] text-[#766F70] uppercase font-bold text-[10px] border-b border-[#DED8D2]">
                 <tr>
-                  <th className="p-3.5 pl-6">Foto & SKU</th>
+                  <th className="p-3.5 pl-5 w-11">
+                    <input
+                      ref={selectAllCheckboxRef}
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAllVisible}
+                      aria-label="Pilih semua busana di halaman ini"
+                      title="Pilih semua busana di halaman ini"
+                      className="w-4 h-4 rounded border-[#DED8D2] accent-[#5A294F] cursor-pointer align-middle"
+                    />
+                  </th>
+                  <th className="p-3.5">Foto & SKU</th>
                   <th className="p-3.5">Nama Busana</th>
                   <th className="p-3.5">Kategori</th>
                   <th className="p-3.5">Tarif Sewa</th>
@@ -387,10 +607,29 @@ export default function AdminProductsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DED8D2]/60">
-                {products.map((p) => (
-                  <tr key={p.id} className="hover:bg-stone-50/70 transition group">
+                {products.map((p, index) => {
+                  const isSelected = selectedIds.has(p.id);
+                  return (
+                  <tr
+                    key={p.id}
+                    className={`transition group ${
+                      isSelected ? "bg-[#5A294F]/[0.05]" : "hover:bg-stone-50/70"
+                    }`}
+                  >
+                    {/* Bulk Selection Checkbox */}
+                    <td className="p-3.5 pl-5 w-11">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => {}}
+                        onClick={(e) => toggleSelectRow(p.id, index, e.shiftKey)}
+                        aria-label={`Pilih ${p.name}`}
+                        className="w-4 h-4 rounded border-[#DED8D2] accent-[#5A294F] cursor-pointer align-middle"
+                      />
+                    </td>
+
                     {/* Thumbnail & SKU */}
-                    <td className="p-3.5 pl-6">
+                    <td className="p-3.5">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#F7F5F0] border border-[#DED8D2] shrink-0">
                           <img
@@ -502,7 +741,8 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -523,6 +763,7 @@ export default function AdminProductsPage() {
               <option value="10">10</option>
               <option value="20">20</option>
               <option value="50">50</option>
+              <option value="100">100</option>
             </select>
           </div>
 
@@ -555,36 +796,63 @@ export default function AdminProductsPage() {
       {/* Confirmation Dialogs */}
       <ConfirmDialog
         isOpen={confirmDialog.isOpen}
+        isLoading={isBulkProcessing}
         title={
-          confirmDialog.type === "delete"
+          confirmDialog.type === "bulk-delete"
+            ? `Hapus ${selectedIds.size} Busana Terpilih?`
+            : confirmDialog.type === "bulk-archive"
+            ? `Arsipkan ${selectedIds.size} Busana Terpilih?`
+            : confirmDialog.type === "delete"
             ? `Hapus Produk "${confirmDialog.product?.name}"?`
             : confirmDialog.type === "archive"
             ? `Arsipkan Produk "${confirmDialog.product?.name}"?`
             : `Duplikasi Produk "${confirmDialog.product?.name}"?`
         }
         description={
-          confirmDialog.type === "delete"
+          confirmDialog.type === "bulk-delete"
+            ? `Anda akan menghapus permanen ${selectedIds.size} produk terpilih dari katalog. Produk yang tercatat dalam riwayat booking/transaksi akan dilewati secara otomatis demi keamanan data keuangan.`
+            : confirmDialog.type === "bulk-archive"
+            ? `${selectedIds.size} produk terpilih akan diarsipkan dan disembunyikan dari katalog publik tanpa menghapus riwayat sewa.`
+            : confirmDialog.type === "delete"
             ? "Apakah Anda yakin ingin menghapus produk ini? Jika produk memiliki riwayat booking sewa, penghapusan akan dicegah dan produk harus diarsipkan."
             : confirmDialog.type === "archive"
             ? "Produk yang diarsipkan akan disembunyikan dari katalog publik dan pencarian pengunjung, namun riwayat sewa akan tetap utuh."
             : "Sistem akan membuat salinan produk dengan kode SKU dan slug baru berstatus Draf."
         }
         confirmLabel={
-          confirmDialog.type === "delete"
+          confirmDialog.type === "bulk-delete"
+            ? `Hapus ${selectedIds.size} Produk`
+            : confirmDialog.type === "bulk-archive"
+            ? `Arsipkan ${selectedIds.size} Produk`
+            : confirmDialog.type === "delete"
             ? "Hapus Produk"
             : confirmDialog.type === "archive"
             ? "Arsipkan"
             : "Buat Salinan"
         }
-        variant={confirmDialog.type === "delete" ? "danger" : confirmDialog.type === "archive" ? "warning" : "primary"}
+        variant={
+          confirmDialog.type === "delete" || confirmDialog.type === "bulk-delete"
+            ? "danger"
+            : confirmDialog.type === "archive" || confirmDialog.type === "bulk-archive"
+            ? "warning"
+            : "primary"
+        }
         onConfirm={
-          confirmDialog.type === "delete"
+          confirmDialog.type === "bulk-delete"
+            ? handleBulkDelete
+            : confirmDialog.type === "bulk-archive"
+            ? handleBulkArchive
+            : confirmDialog.type === "delete"
             ? handleDelete
             : confirmDialog.type === "archive"
             ? handleArchive
             : handleDuplicate
         }
-        onCancel={() => setConfirmDialog({ isOpen: false, type: "archive", product: null })}
+        onCancel={() => {
+          if (!isBulkProcessing) {
+            setConfirmDialog({ isOpen: false, type: "archive", product: null });
+          }
+        }}
       />
 
       {/* CSV Import Wizard */}

@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isLoginPage = pathname === "/admin/login";
+  const isLoginPage = pathname === "/admin/login" || pathname === "/admin/reset-password";
   const allCookies = request.cookies.getAll();
   const hasSupabaseCookie = allCookies.some(
     (c) => c.name.startsWith("sb-") && c.name.includes("auth-token")
